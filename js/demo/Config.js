@@ -2,7 +2,7 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.0.0';
+CC.VERSI = '1.1.0';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',
@@ -19,20 +19,21 @@ CC.TABEL = {
   Sertifikat_Asesor: 'id_asesor jenis nama penerbit nomor_sertifikat nomor_blanko no_registrasi tanggal_terbit berlaku_sampai id_berkas notifikasi_terkirim',
   Instansi: 'nama jenis alamat narahubung telepon email',
   Jadwal: 'tanggal_mulai tanggal_selesai jam_mulai jam_selesai tanggal_pra id_skema versi_skema jenis_skema tujuan skkni asesor id_tuk jenis_tuk bukti_ak01 admin_id admin_nama admin_hp kuota token link_aktif batas_link judul_link teks_link tampil_landing status hadir_final lap_status lap_ttd_asesor lap_setuju_ketua lap_stempel lap_foto alasan',
-  Asesi: 'jenis_identitas nik_enkripsi nik_hmac nik_4_akhir nama tempat_lahir tanggal_lahir jenis_kelamin kebangsaan negara pendidikan_terakhir pekerjaan alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos telepon_rumah no_hp no_wa email punya_siapkerja email_siapkerja kantor_nama kantor_jabatan kantor_alamat kantor_kode_pos kantor_telepon kantor_fax kantor_email id_ttd id_foto izin_foto tambahan',
-  Pendaftaran: 'id_asesi id_jadwal id_skema id_asesor tujuan tanggal_daftar sumber nomor_absen status alasan_status kode_kirim token slug isian_baru catatan link_dibuka gagal_buka kunci_buka apl01_status apl01_keputusan apl01_tanggal apl01_penyetuju apl01_catatan apl01_waktu apl01_kirim apl02_status apl02_keputusan apl02_tanggal apl02_kirim apl02_penyetuju apl02_atas_nama apl02_alasan apl02_waktu ak01_berkas hadir hasil unit_bk tindak_lanjut hasil_catatan hasil_waktu',
+  Asesi: 'jenis_identitas nik_enkripsi nik_hmac nik_4_akhir nama tempat_lahir tanggal_lahir jenis_kelamin kebangsaan negara pendidikan_terakhir pekerjaan alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos telepon_rumah no_hp no_wa email punya_siapkerja email_siapkerja kantor_nama kantor_jabatan kantor_alamat kantor_kode_pos kantor_telepon kantor_fax kantor_email id_ttd id_foto izin_foto tambahan domisili',
+  Pendaftaran: 'id_asesi id_jadwal id_skema id_asesor tujuan tanggal_daftar sumber nomor_absen status alasan_status kode_kirim token slug isian_baru catatan link_dibuka gagal_buka kunci_buka apl01_status apl01_keputusan apl01_tanggal apl01_penyetuju apl01_catatan apl01_waktu apl01_kirim apl02_status apl02_keputusan apl02_tanggal apl02_kirim apl02_penyetuju apl02_atas_nama apl02_alasan apl02_waktu ak01_berkas hadir hasil unit_bk tindak_lanjut hasil_catatan hasil_waktu tanggal_uji id_tuk tanggal_input status_sertifikat',
   Apl02: 'id_pendaftaran jawab bukti',
   Antrean_NIK: 'nik_hmac id_pendaftaran_baru id_asesi_lama selisih_hari dalam_masa_tunggu keputusan alasan pemutus waktu',
   Berkas_Asesi: 'id_pendaftaran id_persyaratan nama_syarat jenis nama_file id_drive mime ukuran_kb versi aktif status_verifikasi catatan',
   Foto_Lapangan: 'id_jadwal id_pendaftaran id_drive waktu petugas keterangan',
-  Desain_Sertifikat: 'nama orientasi id_latar isian kalimat bawaan',
-  Sertifikat: 'id_pendaftaran nomor tanggal_terbit id_desain tampil_hasil kode status penyetuju waktu_setuju',
-  Sertifikat_Kompetensi: 'id_pendaftaran id_asesi id_skema nomor_sertifikat nomor_blanko no_registrasi tanggal_terbit berlaku_sampai sumber diperpanjang notifikasi_terkirim',
+  Desain_Sertifikat: 'nama orientasi id_latar isian kalimat bawaan atur',
+  Sertifikat: 'id_pendaftaran nomor tanggal_terbit id_desain tampil_hasil kode status penyetuju waktu_setuju ubahan alasan',
+  Sertifikat_Kompetensi: 'id_pendaftaran id_asesi id_skema nomor_sertifikat nomor_blanko no_registrasi tanggal_terbit berlaku_sampai sumber diperpanjang notifikasi_terkirim batal alasan',
   Jenis_Surat: 'nama kode kepanjangan pola digit reset pakai_fungsi perihal isi',
-  Fungsi_Surat: 'nama kode kepanjangan',
+  Fungsi_Surat: 'nama kode kepanjangan id_jenis perihal isi',
   Surat: 'nomor id_jenis kode_fungsi tanggal perihal penerima alamat_penerima id_jadwal id_pendaftaran id_asesor isi rincian status penyetuju waktu_setuju pakai_stempel alasan',
   Penomoran: 'kunci periode terakhir',
-  Tagihan: 'nomor jenis penerima alamat_penerima id_pendaftaran id_jadwal id_instansi tanggal_terbit jatuh_tempo status total terbayar item catatan',
+  Tagihan: 'nomor jenis penerima alamat_penerima id_pendaftaran id_jadwal id_instansi tanggal_terbit jatuh_tempo status total terbayar item catatan id_template',
+  Template_Invoice: 'nama atur bawaan',
   Pembayaran: 'id_tagihan ke tanggal jumlah metode penerima id_bukti pencatat nomor_kwitansi',
   Pola_Nama: 'jenis pola',
   Logo_Klien: 'nama id_logo urutan tampil',
@@ -90,6 +91,7 @@ CC.SET = {
   notif_email: ['tidak', 0], notif_wa: ['tidak', 0], google_client_id: ['', 1], url_aplikasi: ['', 0], dash_kartu: ['', 0],
   hero_1: ['Uji kompetensi resmi.', 1], hero_2: ['Bekal kerja yang diakui.', 1], hero_teks: ['Daftar uji kompetensi, lengkapi berkas, dan pantau hasilnya dari HP. Semua proses sertifikasi berjalan lewat link pribadi Anda.', 1], id_hero: ['', 1],
   landing_urutan: ['klien,keunggulan,alur,skema,jadwal,asesor,struktur,galeri,ajakan,kontak', 1], landing_sembunyi: ['', 1], ajakan_judul: ['Siap mengikuti uji kompetensi?', 1], ajakan_teks: ['Pilih jadwal yang sesuai, lalu isi formulir pendaftarannya dari HP.', 1], tampil_foto_asesor: ['ya', 1],
+  instagram: ['', 1], facebook: ['', 1], tiktok: ['', 1], landing_gaya: ['{}', 1], corak_kuat: ['halus', 1], digit_sertifikat: [3, 0], reset_sertifikat: ['bulan', 0],
   cetak: ['{}', 0], pasang_selesai: ['', 0]
 };
 CC.BUKTI = ['Hasil Verifikasi Portofolio', 'Hasil Reviu Produk', 'Hasil Observasi Langsung', 'Hasil Kegiatan Terstruktur', 'Hasil Tanya Jawab', 'Daftar Pertanyaan Tertulis', 'Daftar Pertanyaan Lisan', 'Daftar Pertanyaan Wawancara', 'Lainnya'];

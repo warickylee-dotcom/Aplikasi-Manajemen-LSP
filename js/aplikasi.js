@@ -103,7 +103,7 @@ document.addEventListener('click', function (e) {
 var Hal = {}, Pub = {};
 var Router = {
   seq: 0, st: {}, kini: null,
-  urai: function () { var x = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('?'), q = {}; (x[1] || '').split('&').forEach(function (y) { if (y) { var i = y.indexOf('='); q[y.slice(0, i)] = y.slice(i + 1); } }); return { jalur: x[0].split('/').filter(Boolean), q: q }; },
+  urai: function () { var mt = location.hash.replace(/^#\/?/, ''), x; try { mt = decodeURIComponent(mt); } catch (e) { } x = mt.split('?'); var q = {}; (x[1] || '').split('&').forEach(function (y) { if (y) { var i = y.indexOf('='); q[y.slice(0, i)] = y.slice(i + 1); } }); return { jalur: x[0].split('/').filter(Boolean), q: q }; },
   jalan: function () {
     var u = Router.urai(), j = u.jalur, a = j[0] || ''; $$('.tirai,.pop').forEach(function (x) { x.remove(); }); if (a === 'keluar') { Sesi.akhiri(); return; }
     if (!a || (Pub[a] && a !== 'ganti')) { Router.kini = null; Data.dipakai = {}; Router.seq++; Pub[a || 'beranda'](j.slice(1), u.q, Router.seq); window.scrollTo(0, 0); return; }

@@ -20,8 +20,10 @@ CC.M = {
   Desain_Sertifikat: { lihat: ['studio.ubah', 'sertifikat.ubah'], ubah: 'studio.ubah', kol: 'nama orientasi isian kalimat bawaan atur', k: '', w: 'nama', panjang: 'isian kalimat atur', berkas: { id_latar: 'gambar' }, pakai: ['Sertifikat', 'id_desain'] }
 };
 CC.mConf = function (ctx, t, ubah) { var c = CC.M[t]; CC.cek(c, 'Master tidak dikenal.'); CC.cek(CC.punya(ctx, ubah ? c.ubah : [].concat(c.lihat, c.ubah)), 'Anda tidak punya izin untuk data ini.', 'FORBIDDEN'); return c; };
-CC.polos = function (r) { var o = {}; Object.keys(r).forEach(function (k) { if (['hapus', 'nik_enkripsi', 'nik_hmac', 'npwp_enkripsi', 'rekening_enkripsi', 'isian_baru', 'token', 'hash', 'salt'].indexOf(k) < 0) o[k] = r[k]; }); return o; };
+CC.polos = function (r) { var o = {}; Object.keys(r).forEach(function (k) { if (['hapus', 'nik_enkripsi', 'nik_hmac', 'npwp_enkripsi', 'rekening_enkripsi', 'isian_baru', 'token', 'hash', 'salt', 'sandi_lupa', 'garam_lupa', 'lupa_sampai'].indexOf(k) < 0) o[k] = r[k]; }); return o; };
 CC.A['m.list'] = { fn: function (ctx, p) { CC.mConf(ctx, p.t); return CC.ada(p.t).map(CC.polos).sort(function (a, b) { return (Number(a.urutan) || 0) - (Number(b.urutan) || 0) || String(a.nama || a.label || a.nilai || '').localeCompare(String(b.nama || b.label || b.nilai || '')); }); } };
+/* Hasil uji ini dipakai langsung oleh perhitungan sertifikat dan laporan, jadi namanya dikunci */
+CC.HASIL_BAKU = ['Kompeten', 'Belum Kompeten', 'Tidak Hadir'];
 CC.A['m.simpan'] = { tulis: 1, fn: function (ctx, p) {
   var c = CC.mConf(ctx, p.t, true), d = p.data || {}, o = {}, kap = c.k.split(' '), pj = (c.panjang || '').split(' '), salah = {};
   c.kol.split(' ').forEach(function (k) { if (d[k] === undefined) return; var v = CC.teks(d[k], pj.indexOf(k) >= 0 ? 20000 : 500); if (pj.indexOf(k) >= 0) v = String(d[k] || '').slice(0, 20000); o[k] = kap.indexOf(k) >= 0 ? CC.kapital(v) : v; });
@@ -30,12 +32,13 @@ CC.A['m.simpan'] = { tulis: 1, fn: function (ctx, p) {
   if (o.telepon_pic) o.telepon_pic = CC.hp(o.telepon_pic); if (o.email && !CC.emailValid(o.email)) salah.email = 'Format email belum benar.';
   if (Object.keys(salah).length) throw CC.galat('VALIDATION', 'Masih ada isian yang perlu diperbaiki.', salah);
   if (p.t === 'Jenis_Surat') CC.cek(/\{nomor\}/.test(o.pola || (lama && lama.pola)), 'Pola nomor harus memuat {nomor}.');
+  if (p.t === 'Master_Data' && lama && lama.kategori === 'hasil' && CC.HASIL_BAKU.indexOf(lama.nilai) >= 0) CC.cek((o.nilai === undefined || o.nilai === lama.nilai) && (o.kategori === undefined || o.kategori === 'hasil') && o.aktif !== 'tidak', 'Pilihan "' + lama.nilai + '" dipakai sistem, jadi tidak bisa diganti atau dinonaktifkan.');
   if (lama) CC.cekVersi(lama, d.diubah);
   Object.keys(c.berkas || {}).forEach(function (k) { if (d[k] && d[k].b64) o[k] = CC.simpanBerkas(d[k], { jenis: c.berkas[k], folder: p.t, mb: c.berkas[k] === 'pdf' ? 5 : 4 }).id; });
   if (['Desain_Sertifikat', 'Template_Invoice'].indexOf(p.t) >= 0 && o.bawaan === 'ya') CC.ada(p.t).forEach(function (r) { if (r.bawaan === 'ya' && r.id !== d.id) CC.ubah(ctx, p.t, r.id, { bawaan: '' }); });
   var r = lama ? CC.ubah(ctx, p.t, lama.id, o) : CC.baru(ctx, p.t, o); CC.log(ctx, lama ? 'Ubah ' + p.t : 'Tambah ' + p.t, r.nama || r.label || r.nilai || r.judul || r.id, Object.keys(o).join(', ')); return CC.polos(r);
 } };
-CC.A['m.hapus'] = { tulis: 1, fn: function (ctx, p) { var c = CC.mConf(ctx, p.t, true), r = CC.ambil(p.t, p.id, 'Data sudah tidak ada.'); if (c.pakai) CC.cek(!CC.ada(c.pakai[0]).some(function (x) { return x[c.pakai[1]] === p.id; }), 'Data ini masih dipakai di ' + c.pakai[0].replace(/_/g, ' ') + ', jadi belum bisa dihapus.'); if (p.t === 'TUK') CC.cek(!CC.ada('Pendaftaran').some(function (x) { return x.id_tuk === p.id; }), 'TUK ini masih dipakai di data asesi, jadi belum bisa dihapus.'); CC.ubah(ctx, p.t, p.id, { hapus: CC.waktu() }); CC.log(ctx, 'Hapus ' + p.t, r.nama || r.label || r.nilai || p.id, 'masuk Tempat Sampah'); return true; } };
+CC.A['m.hapus'] = { tulis: 1, fn: function (ctx, p) { var c = CC.mConf(ctx, p.t, true), r = CC.ambil(p.t, p.id, 'Data sudah tidak ada.'); if (c.pakai) CC.cek(!CC.ada(c.pakai[0]).some(function (x) { return x[c.pakai[1]] === p.id; }), 'Data ini masih dipakai di ' + c.pakai[0].replace(/_/g, ' ') + ', jadi belum bisa dihapus.'); if (p.t === 'Master_Data') CC.cek(r.kategori !== 'hasil' || CC.HASIL_BAKU.indexOf(r.nilai) < 0, 'Pilihan "' + r.nilai + '" dipakai sistem, jadi tidak bisa dihapus.'); if (p.t === 'TUK') CC.cek(!CC.ada('Pendaftaran').some(function (x) { return x.id_tuk === p.id; }), 'TUK ini masih dipakai di data asesi, jadi belum bisa dihapus.'); CC.ubah(ctx, p.t, p.id, { hapus: CC.waktu() }); CC.log(ctx, 'Hapus ' + p.t, r.nama || r.label || r.nilai || p.id, 'masuk Tempat Sampah'); return true; } };
 
 /* ---------- skema ---------- */
 CC.skemaRingkas = function (s) { return { id: s.id, kode: s.kode, judul: s.judul, jenis: s.jenis, nomor_dokumen: s.nomor_dokumen, biaya_per_asesi: Number(s.biaya_per_asesi) || 0, versi: s.versi, aktif: s.aktif, tampil_publik: s.tampil_publik, jumlah_unit: Number(s.jumlah_unit) || 0, jumlah_elemen: Number(s.jumlah_elemen) || 0, masa_berlaku: s.masa_berlaku, deskripsi: s.deskripsi, diubah: s.diubah }; };
@@ -56,7 +59,9 @@ CC.A['skema.simpan'] = { izin: 'master.ubah', tulis: 1, fn: function (ctx, p) {
   var versi = lama ? Number(lama.versi) || 1 : 1, ganti = true;
   if (lama) {
     ganti = JSON.stringify(unit) !== JSON.stringify(CC.unitSkema(lama.id, versi)) || JSON.stringify(syarat.map(function (s) { return [s.kunci || '', s.kelompok, s.pilihan || '', CC.teks(s.nama), s.status]; })) !== JSON.stringify(CC.syaratSkema(lama.id, versi).map(function (s) { return [s.kunci || '', s.kelompok, s.pilihan || '', s.nama, s.status]; }));
-    if (ganti && CC.env.db.all('Jadwal').some(function (j) { return j.id_skema === lama.id && String(j.versi_skema) === String(versi); })) versi++;   // jadwal lama tetap memakai versi lamanya
+    /* Asesi tanpa jadwal yang sudah mengunggah berkas atau mengisi APL 02 tetap memakai susunan yang mereka isi */
+    var lepas = !ganti ? [] : CC.ada('Pendaftaran').filter(function (r) { return !r.id_jadwal && r.id_skema === lama.id && r.sumber !== 'data lama' && String(r.versi_skema || versi) === String(versi); }); if (lepas.length) { var isi = {}; ['Berkas_Asesi', 'Apl02'].forEach(function (t) { CC.ada(t).forEach(function (b) { isi[b.id_pendaftaran] = 1; }); }); lepas = lepas.filter(function (r) { return isi[r.id]; }); lepas.forEach(function (r) { if (!r.versi_skema) CC.ubah(ctx, 'Pendaftaran', r.id, { versi_skema: versi }); }); }
+    if (ganti && (lepas.length || CC.env.db.all('Jadwal').some(function (j) { return j.id_skema === lama.id && String(j.versi_skema) === String(versi); }))) versi++;   // jadwal lama tetap memakai versi lamanya
     else if (ganti) ['Unit', 'Persyaratan'].forEach(function (t) { CC.env.db.all(t).forEach(function (r) { if (!r.hapus && r.id_skema === lama.id && String(r.versi_skema) === String(versi)) CC.ubah(ctx, t, r.id, { hapus: 'diganti' }); }); });
   }
   o.versi = versi; var s = lama ? CC.ubah(ctx, 'Skema', lama.id, o) : CC.baru(ctx, 'Skema', o);
@@ -168,7 +173,7 @@ CC.A['jadwal.opsi'] = { izin: 'jadwal.ubah', fn: function () { var masa = CC.mas
   admin: CC.ada('User').filter(function (u) { return u.status === 'Aktif' && u.role !== 'Asesor'; }).map(function (u) { return { id: u.id, nama: u.nama, no_hp: u.no_hp }; }) }; } };
 CC.A['jadwal.unit'] = { izin: 'jadwal.ubah', fn: function (ctx, p) { var s = CC.ambil('Skema', p.id_skema, 'Skema tidak ditemukan.'), akhir = CC.ada('Jadwal').filter(function (j) { return j.id_skema === s.id; }).sort(function (a, b) { return b.dibuat.localeCompare(a.dibuat); })[0]; return { versi: s.versi, unit: CC.unitSkema(s.id, s.versi).map(function (u) { return { kode: u.kode, judul: u.judul, standar: u.standar }; }), salin: akhir ? { jenis_skema: akhir.jenis_skema, tujuan: akhir.tujuan, skkni: CC.json(akhir.skkni, []), asesor: CC.json(akhir.asesor, []), id_tuk: akhir.id_tuk, jenis_tuk: akhir.jenis_tuk, bukti_ak01: CC.json(akhir.bukti_ak01, []), kuota: akhir.kuota } : null }; } };
 CC.A['jadwal.simpan'] = { izin: 'jadwal.ubah', tulis: 1, fn: function (ctx, p) {
-  var d = p.data || {}, lama = d.id ? CC.ambil('Jadwal', d.id, 'Jadwal tidak ditemukan.') : null, terbit = p.terbit || (lama && lama.status !== 'Draf'), s, t, o;
+  var d = p.data || {}, lama = d.id ? Object.assign({}, CC.ambil('Jadwal', d.id, 'Jadwal tidak ditemukan.')) : null, terbit = p.terbit || (lama && lama.status !== 'Draf'), s, t, o;
   if (lama) { CC.cekVersi(lama, d.diubah); CC.cek(['Selesai', 'Dibatalkan'].indexOf(lama.status) < 0, 'Jadwal yang sudah selesai atau dibatalkan tidak bisa diubah.'); }
   CC.cek(CC.tglValid(d.tanggal_mulai), 'Tanggal uji belum diisi.'); CC.cek(!d.tanggal_selesai || d.tanggal_selesai >= d.tanggal_mulai, 'Tanggal selesai tidak boleh sebelum tanggal mulai.');
   CC.cek(/^\d{2}:\d{2}$/.test(d.jam_mulai) && /^\d{2}:\d{2}$/.test(d.jam_selesai) && d.jam_mulai < d.jam_selesai, 'Jam selesai harus setelah jam mulai.');
@@ -189,6 +194,7 @@ CC.A['jadwal.simpan'] = { izin: 'jadwal.ubah', tulis: 1, fn: function (ctx, p) {
   var dampak = []; if (lama && lama.status !== 'Draf' && (lama.tanggal_mulai !== o.tanggal_mulai || lama.id_tuk !== o.id_tuk || lama.asesor !== o.asesor)) dampak = CC.ada('Surat').filter(function (x) { return x.id_jadwal === lama.id && x.status === 'Terbit'; }).map(function (x) { return x.nomor + ' ' + x.perihal; });
   var j = lama ? CC.ubah(ctx, 'Jadwal', lama.id, o) : CC.baru(ctx, 'Jadwal', Object.assign(o, { token: CC.env.acak(12), link_aktif: 'ya', lap_status: '', hadir_final: '' }));
   if (lama && lama.asesor !== o.asesor) { var boleh = CC.json(o.asesor, []); CC.ada('Pendaftaran').forEach(function (r) { if (r.id_jadwal === j.id && boleh.indexOf(r.id_asesor) < 0) CC.ubah(ctx, 'Pendaftaran', r.id, { id_asesor: boleh.length === 1 ? boleh[0] : '' }); }); }
+  if (lama && lama.id_skema !== s.id) CC.ada('Pendaftaran').forEach(function (r) { if (r.id_jadwal === j.id && r.status === 'Draf') CC.ubah(ctx, 'Pendaftaran', r.id, { id_skema: s.id }); });
   if (p.terbit && (!lama || lama.status === 'Draf')) CC.drafSPT(ctx, j);
   CC.log(ctx, lama ? 'Ubah jadwal' : 'Buat jadwal', s.judul + ' ' + CC.tglPanjang(o.tanggal_mulai), 'status ' + o.status); return { id: j.id, token: j.token, status: j.status, dampak: dampak };
 } };

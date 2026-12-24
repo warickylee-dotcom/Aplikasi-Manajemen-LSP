@@ -2,11 +2,11 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.2.0';
+CC.VERSI = '1.2.1';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',
-  User: 'nama username email no_hp foto hash salt role status wajib_ganti gagal_login terkunci_sampai versi_sesi id_asesor id_ttd terakhir_login batas_aktif izin_tambahan',
+  User: 'nama username email no_hp foto hash salt role status wajib_ganti gagal_login terkunci_sampai versi_sesi id_asesor id_ttd terakhir_login batas_aktif izin_tambahan sandi_lupa garam_lupa lupa_sampai',
   Role: 'nama izin bawaan',
   Master_Data: 'kategori nilai urutan aktif',
   Field_Custom: 'formulir label tipe pilihan wajib tampil urutan',
@@ -20,7 +20,7 @@ CC.TABEL = {
   Instansi: 'nama jenis alamat narahubung telepon email',
   Jadwal: 'tanggal_mulai tanggal_selesai jam_mulai jam_selesai tanggal_pra id_skema versi_skema jenis_skema tujuan skkni asesor id_tuk jenis_tuk bukti_ak01 admin_id admin_nama admin_hp kuota token link_aktif batas_link judul_link teks_link tampil_landing status hadir_final lap_status lap_ttd_asesor lap_setuju_ketua lap_stempel lap_foto alasan',
   Asesi: 'jenis_identitas nik_enkripsi nik_hmac nik_4_akhir nama tempat_lahir tanggal_lahir jenis_kelamin kebangsaan negara pendidikan_terakhir pekerjaan alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos telepon_rumah no_hp no_wa email punya_siapkerja email_siapkerja kantor_nama kantor_jabatan kantor_alamat kantor_kode_pos kantor_telepon kantor_fax kantor_email id_ttd id_foto izin_foto tambahan domisili',
-  Pendaftaran: 'id_asesi id_jadwal id_skema id_asesor tujuan tanggal_daftar sumber nomor_absen status alasan_status kode_kirim token slug isian_baru catatan link_dibuka gagal_buka kunci_buka apl01_status apl01_keputusan apl01_tanggal apl01_penyetuju apl01_catatan apl01_waktu apl01_kirim apl02_status apl02_keputusan apl02_tanggal apl02_kirim apl02_penyetuju apl02_atas_nama apl02_alasan apl02_waktu ak01_berkas hadir hasil unit_bk tindak_lanjut hasil_catatan hasil_waktu tanggal_uji id_tuk tanggal_input status_sertifikat',
+  Pendaftaran: 'id_asesi id_jadwal id_skema id_asesor tujuan tanggal_daftar sumber nomor_absen status alasan_status kode_kirim token slug isian_baru catatan link_dibuka gagal_buka kunci_buka apl01_status apl01_keputusan apl01_tanggal apl01_penyetuju apl01_catatan apl01_waktu apl01_kirim apl02_status apl02_keputusan apl02_tanggal apl02_kirim apl02_penyetuju apl02_atas_nama apl02_alasan apl02_waktu ak01_berkas hadir hasil unit_bk tindak_lanjut hasil_catatan hasil_waktu tanggal_uji id_tuk tanggal_input status_sertifikat versi_skema',
   Apl02: 'id_pendaftaran jawab bukti',
   Antrean_NIK: 'nik_hmac id_pendaftaran_baru id_asesi_lama selisih_hari dalam_masa_tunggu keputusan alasan pemutus waktu',
   Berkas_Asesi: 'id_pendaftaran id_persyaratan nama_syarat jenis nama_file id_drive mime ukuran_kb versi aktif status_verifikasi catatan',

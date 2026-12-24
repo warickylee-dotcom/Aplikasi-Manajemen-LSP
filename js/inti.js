@@ -22,11 +22,13 @@ function punya(i) { return App.izin.indexOf('*') >= 0 || [].concat(i).some(funct
 /* ---------- sambungan ---------- */
 var BACA = {}; 'auth.boot dash.data m.list skema.list skema.detail asesor.list asesor.detail asesorLink.ambil asesorDaftar.info jadwal.list jadwal.detail jadwal.opsi jadwal.unit daftar.info pribadi.data pribadi.apl02 pribadi.lihatBerkas pribadi.cetak berkas.ambil gambar.ambil publik.gambar asesi.list cari.indeks cari.nik asesi.profil asesi.nik nik.list verif.list uji.data surat.list ttd.list sert.list komp.list publik.cek tagihan.list cetak.data publik.beranda publik.skema galeri.sumber user.list set.ambil set.ekspor audit.list sampah.list data.cek riwayat.unggah antre.list batch'.split(' ').forEach(function (a) { BACA[a] = 1; });
 function Galat(e) { this.code = (e || {}).code || 'SERVER'; this.message = (e || {}).message || 'Terjadi kesalahan.'; this.fields = (e || {}).fields; } Galat.prototype = Object.create(Error.prototype);
+/* Simpan boleh dikirim ulang otomatis hanya bila server sudah mengenali kiriman ganda, dan bukan unggahan atau urusan password */
+function ULANG(a) { return API.rid && !/^(auth\.|pribadi\.berkas$|backup\.buat$|ak01\.unggah$|foto\.unggah$)/.test(a); }
 function jeda(ms) { return new Promise(function (o) { setTimeout(o, ms); }); }
 var Muat = { n: 0, mulai: function () { this.n++; var b = $('.bilah'); if (b) b.classList.add('jalan'); }, selesai: function () { this.n = Math.max(0, this.n - 1); if (!this.n) { var b = $('.bilah'); if (b) b.classList.remove('jalan'); } } };
 var API = {
   panggil: function (aksi, p, o) {
-    o = o || {}; var self = this, req = { action: aksi, token: o.sesi || App.token, payload: Object.assign({}, p) }; if (o.sesudah && o.sesudah.length) req.payload._sesudah = o.sesudah; if (!o.diam) Muat.mulai();
+    o = o || {}; var self = this, req = { action: aksi, token: o.sesi || App.token, payload: Object.assign({}, p) }; if (!BACA[aksi]) req.rid = unik(); if (o.sesudah && o.sesudah.length) req.payload._sesudah = o.sesudah; if (!o.diam) Muat.mulai();
     return this._kirim(req, 0).then(function (r) {
       if (!o.diam) Muat.selesai(); if (r.tokenBaru && !o.sesi) { App.token = r.tokenBaru; LS.s('token', r.tokenBaru); } if (r.tokenBaru && o.sesi && o.gantiSesi) o.gantiSesi(r.tokenBaru); if (r.nq) kuras();
       if (!r.ok) { if (r.error.code === 'AUTH_REQUIRED' && !o.sesi && App.token) Sesi.akhiri(r.error.message); throw new Galat(r.error); } if (r.data && r.data.gagal) throw new Galat({ code: 'LOGIN', message: r.data.gagal });
@@ -36,9 +38,9 @@ var API = {
   _kirim: function (req, coba) {
     var self = this; if (DEMO) return Demo.kirim(req);
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 60000);
-    return fetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), redirect: 'follow', signal: c.signal }).then(function (r) { if (!r.ok) throw new Error('HTTP'); return r.text(); }).then(function (x) { clearTimeout(t); return JSON.parse(x); }).then(function (r) {
+    return fetch(CFG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), redirect: 'follow', signal: c.signal }).then(function (r) { if (!r.ok) throw new Error('HTTP'); return r.text(); }).then(function (x) { clearTimeout(t); return JSON.parse(x); }).then(function (r) { if (r.rid) API.rid = 1;
       if (!r.ok && r.error && r.error.code === 'SERVER_BUSY' && coba < 6) return jeda(600 * (coba + 1) + Math.random() * 1500).then(function () { return self._kirim(req, coba + 1); }); return r;
-    }, function () { clearTimeout(t); var aman = BACA[req.action] || (req.payload && req.payload.kode_kirim) || req.action === 'pribadi.apl02Simpan'; if (aman && coba < 3) return jeda(800 * (coba + 1) + Math.random() * 700).then(function () { return self._kirim(req, coba + 1); }); throw new Galat({ code: 'JARINGAN', message: navigator.onLine === false ? 'Tidak ada koneksi internet.' : 'Server tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.' }); });
+    }, function () { clearTimeout(t); var aman = BACA[req.action] || (req.payload && req.payload.kode_kirim) || req.action === 'pribadi.apl02Simpan' || ULANG(req.action); if (aman && coba < 3) return jeda(800 * (coba + 1) + Math.random() * 700).then(function () { return self._kirim(req, coba + 1); }); throw new Galat({ code: 'JARINGAN', message: navigator.onLine === false ? 'Tidak ada koneksi internet.' : aman || /^auth\./.test(req.action) ? 'Server tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.' : 'Jawaban server tidak sampai. Muat ulang halaman dan periksa dulu apakah sudah tersimpan, baru ulangi.' }); });
   }
 };
 var kuras = debounce(function () { API.panggil('notif.kuras', {}, { diam: true }).catch(function () { }); }, 800); BACA['notif.kuras'] = 1;

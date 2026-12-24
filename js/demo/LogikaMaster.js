@@ -65,18 +65,34 @@ CC.A['skema.simpan'] = { izin: 'master.ubah', tulis: 1, fn: function (ctx, p) {
 } };
 CC.A['skema.hapus'] = { izin: 'master.ubah', tulis: 1, fn: function (ctx, p) { var s = CC.ambil('Skema', p.id, 'Skema tidak ditemukan.'); CC.cek(!CC.ada('Jadwal').some(function (j) { return j.id_skema === p.id; }), 'Skema ini sudah dipakai di jadwal. Nonaktifkan saja, jangan dihapus.'); CC.cek(!CC.ada('Pendaftaran').some(function (r) { return r.id_skema === p.id; }), 'Skema ini sudah dipakai di data asesi. Nonaktifkan saja, jangan dihapus.'); CC.ubah(ctx, 'Skema', p.id, { hapus: CC.waktu() }); CC.log(ctx, 'Hapus skema', s.judul, 'masuk Tempat Sampah'); return true; } };
 
+/* Unggah skema dari Excel atau Word. Berkasnya diurai di perangkat, server memeriksa dan menyimpan.
+   uji = hanya memeriksa. Skema yang sudah ada tidak disentuh kecuali pengguna memilih memperbarui unitnya. */
+CC.skemaKembar = function (d) { var n = function (v) { return CC.teks(v).toLowerCase().replace(/[^a-z0-9]/g, ''); }, a = CC.ada('Skema'), cari = function (k) { return n(d[k]) ? a.filter(function (s) { return n(s[k]) === n(d[k]); })[0] : null; }; return cari('judul') || (n(d.judul) ? null : cari('nomor_dokumen')); };
+CC.A['skema.impor'] = { izin: 'master.ubah', tulis: 1, fn: function (ctx, p) {
+  var L = (p.daftar || []).slice(0, 40); CC.cek(L.length, 'Tidak ada skema di berkas ini.');
+  if (p.uji) return L.map(function (x) { var s = CC.skemaKembar(x.skema || {}); return s ? { id: s.id, judul: s.judul, nomor_dokumen: s.nomor_dokumen, unit: Number(s.jumlah_unit) || 0, dipakai: CC.ada('Jadwal').filter(function (j) { return j.id_skema === s.id; }).length } : null; });
+  return L.map(function (x) {
+    var d = x.skema || {}, s = CC.skemaKembar(d), y = (x.syarat || []).slice(0, 60);
+    if (s && !x.perbarui) return { judul: s.judul, hasil: 'lewat' };
+    CC.cek((x.unit || []).length, 'Skema ' + (d.judul || '') + ' belum punya unit kompetensi.');
+    var isi = s ? { id: s.id, diubah: s.diubah, judul: s.judul, jenis: s.jenis, nomor_dokumen: s.nomor_dokumen, kode: s.kode, biaya_per_asesi: s.biaya_per_asesi, deskripsi: s.deskripsi, aktif: s.aktif, tampil_publik: s.tampil_publik, masa_berlaku: s.masa_berlaku } : { judul: d.judul, jenis: d.jenis, nomor_dokumen: d.nomor_dokumen, kode: d.kode, biaya_per_asesi: d.biaya_per_asesi, deskripsi: d.deskripsi, aktif: 'ya', tampil_publik: d.tampil_publik === 'ya' ? 'ya' : 'tidak', masa_berlaku: d.masa_berlaku };
+    if (s) y = CC.syaratSkema(s.id, s.versi).map(function (z) { return { kunci: z.kunci, kelompok: z.kelompok, pilihan: z.pilihan, nama: z.nama, status: z.status }; });
+    var r = CC.A['skema.simpan'].fn(ctx, { skema: isi, unit: x.unit, syarat: y }); return { id: r.id, judul: CC.teks(isi.judul), hasil: s ? 'diperbarui' : 'baru' };
+  });
+} };
+
 /* ---------- asesor ---------- */
 CC.namaAsesor = function (a) { return a ? a.nama + (a.gelar ? ', ' + a.gelar : '') : ''; };
 CC.sertAsesor = function (id) { return CC.ada('Sertifikat_Asesor').filter(function (s) { return s.id_asesor === id; }); };
 CC.masaAsesor = function () { var o = {}; CC.ada('Sertifikat_Asesor').forEach(function (s) { if (s.jenis === 'kompetensi' && (!o[s.id_asesor] || s.berlaku_sampai > o[s.id_asesor])) o[s.id_asesor] = s.berlaku_sampai; }); return o; };
 CC.A['asesor.list'] = { izin: ['asesor.lihat', 'jadwal.lihat'], fn: function (ctx, p) {
-  var masa = CC.masaAsesor(), jml = {}, uji = {}; CC.ada('Jadwal').forEach(function (j) { CC.json(j.asesor, []).forEach(function (a) { jml[a] = (jml[a] || 0) + 1; }); }); CC.ada('Pendaftaran').forEach(function (r) { if (r.id_asesor && r.hasil) uji[r.id_asesor] = (uji[r.id_asesor] || 0) + 1; });
-  return CC.ada('Asesor').filter(function (a) { return p.menunggu ? a.status_pendaftaran !== 'Disetujui' : a.status_pendaftaran === 'Disetujui'; }).map(function (a) { return { id: a.id, nama: CC.namaAsesor(a), no_registrasi: a.no_registrasi, nik4: a.nik_4_akhir, bidang: a.bidang, no_hp: a.no_hp, email: a.email, kab_kota: a.kab_kota, berlaku_sampai: masa[a.id] || '', sisa: masa[a.id] ? CC.sisaBulan(masa[a.id]) : null, aktif: a.aktif, status: a.status_pendaftaran, jadwal: jml[a.id] || 0, diuji: uji[a.id] || 0, akun: !!a.id_user, ttd: !!a.id_ttd, id_foto: a.id_foto, dibuat: a.dibuat }; }).sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+  var masa = CC.masaAsesor(), jml = {}, uji = {}, tt = CC.nikMode(ctx) === 'tutup'; CC.ada('Jadwal').forEach(function (j) { CC.json(j.asesor, []).forEach(function (a) { jml[a] = (jml[a] || 0) + 1; }); }); CC.ada('Pendaftaran').forEach(function (r) { if (r.id_asesor && r.hasil) uji[r.id_asesor] = (uji[r.id_asesor] || 0) + 1; });
+  return CC.ada('Asesor').filter(function (a) { return p.menunggu ? a.status_pendaftaran !== 'Disetujui' : a.status_pendaftaran === 'Disetujui'; }).map(function (a) { return { id: a.id, nama: CC.namaAsesor(a), no_registrasi: a.no_registrasi, nik4: tt ? '' : a.nik_4_akhir, bidang: a.bidang, no_hp: a.no_hp, email: a.email, kab_kota: a.kab_kota, berlaku_sampai: masa[a.id] || '', sisa: masa[a.id] ? CC.sisaBulan(masa[a.id]) : null, aktif: a.aktif, status: a.status_pendaftaran, jadwal: jml[a.id] || 0, diuji: uji[a.id] || 0, akun: !!a.id_user, ttd: !!a.id_ttd, id_foto: a.id_foto, dibuat: a.dibuat }; }).sort(function (a, b) { return a.nama.localeCompare(b.nama); });
 } };
 CC.A['asesor.detail'] = { fn: function (ctx, p) {
   var id = p.id || ctx.id_asesor; CC.cek(CC.punya(ctx, 'asesor.lihat') || id === ctx.id_asesor, 'Anda tidak punya izin untuk data ini.', 'FORBIDDEN');
   var a = CC.ambil('Asesor', id, 'Asesor tidak ditemukan.'), o = CC.polos(a), uang = CC.punya(ctx, 'asesor.keuangan') || id === ctx.id_asesor, sk = CC.peta('Skema'), tk = CC.peta('TUK');
-  o.nik = '••••••••••••' + (a.nik_4_akhir || ''); o.umur = CC.umur(a.tanggal_lahir); if (uang) { o.npwp = CC.dekrip(a.npwp_enkripsi); o.no_rekening = CC.dekrip(a.rekening_enkripsi); }
+  o.nik = CC.nikLihat(ctx, a); if (CC.nikMode(ctx) === 'tutup') delete o.nik_4_akhir; o.umur = CC.umur(a.tanggal_lahir); if (uang) { o.npwp = CC.dekrip(a.npwp_enkripsi); o.no_rekening = CC.dekrip(a.rekening_enkripsi); }
   o.sertifikat = CC.sertAsesor(id).map(CC.polos); o.berkas = CC.ada('Berkas_Asesor').filter(function (b) { return b.id_asesor === id; }).map(CC.polos);
   o.jadwal = CC.ada('Jadwal').filter(function (j) { return CC.json(j.asesor, []).indexOf(id) >= 0; }).map(function (j) { return { id: j.id, tanggal: j.tanggal_mulai, skema: (sk[j.id_skema] || {}).judul, tuk: (tk[j.id_tuk] || {}).nama, status: j.status }; }).sort(function (x, y) { return y.tanggal.localeCompare(x.tanggal); });
   o.surat = CC.ada('Surat').filter(function (s) { return s.id_asesor === id && s.status === 'Terbit'; }).map(function (s) { return { id: s.id, nomor: s.nomor, tanggal: s.tanggal, perihal: s.perihal }; });

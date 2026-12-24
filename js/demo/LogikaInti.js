@@ -178,7 +178,7 @@ CC.A['auth.boot'] = { fn: function (ctx) {
   var m = {}; CC.ada('Master_Data').forEach(function (r) { if (r.aktif === 'tidak') return; (m[r.kategori] = m[r.kategori] || []).push([Number(r.urutan) || 0, r.nilai]); });
   Object.keys(m).forEach(function (k) { m[k] = m[k].sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }); });
   var pola = {}; Object.keys(CC.POLA).forEach(function (k) { pola[k] = CC.POLA[k]; }); CC.ada('Pola_Nama').forEach(function (r) { pola[r.jenis] = r.pola; });
-  return { me: CC.saya(ctx.u), izin: ctx.izin, set: pub, extra: { peringatan_lisensi: s.peringatan_lisensi, tenggat_apl02: s.tenggat_apl02, pasang: !s.pasang_selesai && CC.punya(ctx, 'pengaturan.ubah'), cetak: CC.json(s.cetak, {}), dash_kartu: s.dash_kartu }, master: m, pola: pola, lencana: CC.lencana(ctx), login: ctx.login };
+  return { me: CC.saya(ctx.u), izin: ctx.izin, set: pub, extra: { peringatan_lisensi: s.peringatan_lisensi, tenggat_apl02: s.tenggat_apl02, pasang: !s.pasang_selesai && CC.punya(ctx, 'pengaturan.ubah'), cetak: CC.json(s.cetak, {}), nik_tampil: s.nik_tampil, dash_kartu: s.dash_kartu }, master: m, pola: pola, lencana: CC.lencana(ctx), login: ctx.login };
 } };
 CC.A['profil.simpan'] = { tulis: 1, fn: function (ctx, p) {
   var u = ctx.u, patch = {}; if (p.email !== undefined) { CC.cek(!p.email || CC.emailValid(p.email), 'Format email belum benar.'); patch.email = CC.teks(p.email, 120); } if (p.no_hp !== undefined) patch.no_hp = CC.hp(p.no_hp);

@@ -2,7 +2,7 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.1.0';
+CC.VERSI = '1.2.0';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',
@@ -34,6 +34,7 @@ CC.TABEL = {
   Penomoran: 'kunci periode terakhir',
   Tagihan: 'nomor jenis penerima alamat_penerima id_pendaftaran id_jadwal id_instansi tanggal_terbit jatuh_tempo status total terbayar item catatan id_template',
   Template_Invoice: 'nama atur bawaan',
+  Studio_Dokumen: 'kode atur',
   Pembayaran: 'id_tagihan ke tanggal jumlah metode penerima id_bukti pencatat nomor_kwitansi',
   Pola_Nama: 'jenis pola',
   Logo_Klien: 'nama id_logo urutan tampil',
@@ -92,7 +93,7 @@ CC.SET = {
   hero_1: ['Uji kompetensi resmi.', 1], hero_2: ['Bekal kerja yang diakui.', 1], hero_teks: ['Daftar uji kompetensi, lengkapi berkas, dan pantau hasilnya dari HP. Semua proses sertifikasi berjalan lewat link pribadi Anda.', 1], id_hero: ['', 1],
   landing_urutan: ['klien,keunggulan,alur,skema,jadwal,asesor,struktur,galeri,ajakan,kontak', 1], landing_sembunyi: ['', 1], ajakan_judul: ['Siap mengikuti uji kompetensi?', 1], ajakan_teks: ['Pilih jadwal yang sesuai, lalu isi formulir pendaftarannya dari HP.', 1], tampil_foto_asesor: ['ya', 1],
   instagram: ['', 1], facebook: ['', 1], tiktok: ['', 1], landing_gaya: ['{}', 1], corak_kuat: ['halus', 1], digit_sertifikat: [3, 0], reset_sertifikat: ['bulan', 0],
-  cetak: ['{}', 0], pasang_selesai: ['', 0]
+  cetak: ['{}', 0], pasang_selesai: ['', 0], nik_tampil: ['sebagian', 0]
 };
 CC.BUKTI = ['Hasil Verifikasi Portofolio', 'Hasil Reviu Produk', 'Hasil Observasi Langsung', 'Hasil Kegiatan Terstruktur', 'Hasil Tanya Jawab', 'Daftar Pertanyaan Tertulis', 'Daftar Pertanyaan Lisan', 'Daftar Pertanyaan Wawancara', 'Lainnya'];
 CC.TAHAP = ['Daftar', 'Berkas lengkap', 'APL 01 disetujui', 'APL 02 disetujui', 'AK 01', 'Hadir uji', 'Hasil', 'Laporan', 'Sertifikat terbit'];

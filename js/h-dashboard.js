@@ -20,7 +20,7 @@ Hal.dashboard = {
     var i = $('#cd'); if (!i) return; Q('cari.indeks', {}, { diam: true });
     var tampil = function (x, v) {
       if (!$('#hc') || i.value.trim().toLowerCase() !== v) return;
-      var a = x.asesi.slice(0, 6).map(function (r) { return ['profil/' + r[0], 'user', r[1], 'Asesi · NIK …' + r[2] + ' · ' + r[3]]; }).concat(x.asesor.slice(0, 4).map(function (r) { return ['asesor-detail/' + r[0], 'user-check', r[1], 'Asesor · ' + r[2]]; }), (x.skema || []).slice(0, 3).map(function (r) { return ['skema/' + r[0], 'layers', r[1], 'Skema']; }));
+      var a = x.asesi.slice(0, 6).map(function (r) { return ['profil/' + r[0], 'user', r[1], 'Asesi · ' + (r[2] ? 'NIK …' + r[2] + ' · ' : '') + r[3]]; }).concat(x.asesor.slice(0, 4).map(function (r) { return ['asesor-detail/' + r[0], 'user-check', r[1], 'Asesor · ' + r[2]]; }), (x.skema || []).slice(0, 3).map(function (r) { return ['skema/' + r[0], 'layers', r[1], 'Skema']; }));
       $('#hc').innerHTML = '<div class="pop" style="left:0;right:0;top:46px">' + (a.map(function (r) { return '<a href="#/' + r[0] + '">' + ik(r[1]) + '<span class="isi1"><b>' + h(r[2]) + '</b><br><span class="redup kecil">' + h(r[3]) + '</span></span></a>'; }).join('') || '<p class="redup" style="padding:12px">Tidak ditemukan.</p>') + '</div>';
     };
     i.oninput = debounce(function () { var v = i.value.trim().toLowerCase(); if (v.length < 2) { $('#hc').innerHTML = ''; return; } if (rapiNik(v)) Q('cari.nik', { nik: rapiNik(v) }).then(function (x) { tampil(x, v); }); else Q('cari.indeks').then(function (x) { var f = function (r) { return r.join(' ').toLowerCase().indexOf(v) >= 0; }; tampil({ asesi: x.asesi.filter(f), asesor: x.asesor.filter(f), skema: x.skema.filter(f) }, v); }); }, 100);

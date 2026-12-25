@@ -84,7 +84,7 @@ CC._set = null;
 CC.setSemua = function () { if (CC._set && CC._set.v === CC.env.db.versi('Pengaturan')) return CC._set.d; var d = {}; Object.keys(CC.SET).forEach(function (k) { d[k] = CC.SET[k][0]; }); CC.env.db.all('Pengaturan').forEach(function (r) { if (r.kunci in CC.SET && r.nilai !== '') d[r.kunci] = r.nilai; }); CC._set = { v: CC.env.db.versi('Pengaturan'), d: d }; return d; };
 CC.set = function (k) { return CC.setSemua()[k]; };
 CC.simpanSet = function (ctx, k, v) { var r = CC.env.db.all('Pengaturan').filter(function (x) { return x.kunci === k; }); if (r.length) r.forEach(function (x) { CC.ubah(ctx, 'Pengaturan', x.id, { nilai: v }); }); else CC.baru(ctx, 'Pengaturan', { kunci: k, nilai: v }); CC._set = null; };
-CC.setPublik = function () { var s = CC.setSemua(), o = {}; Object.keys(CC.SET).forEach(function (k) { if (CC.SET[k][1]) o[k] = s[k]; }); return o; };
+CC.setPublik = function () { var s = CC.setSemua(), o = {}; Object.keys(CC.SET).forEach(function (k) { if (CC.SET[k][1] && k !== 'lisensi_sampai') o[k] = s[k]; }); return o; };   // masa berlaku lisensi hanya untuk pengguna yang masuk
 CC.log = function (ctx, aksi, objek, rincian) { CC.env.db.catat('Audit_Log', { id: CC.env.uuid(), dibuat: CC.waktu(), waktu: CC.waktu(), pelaku: ctx && ctx.nama || 'Tamu', peran: ctx && ctx.role || '', aksi: aksi, objek: CC.teks(objek, 200), rincian: CC.teks(typeof rincian === 'object' ? JSON.stringify(CC.redaksi(rincian)) : rincian, 900), dummy: ctx && ctx.dummy ? 'ya' : '' }); };
 CC.redaksi = function (o, d) { d = d || 0; if (o === null || typeof o !== 'object' || d > 4) return o; if (Array.isArray(o)) return o.map(function (x) { return CC.redaksi(x, d + 1); }); var r = {}; Object.keys(o).forEach(function (k) { r[k] = /(token|password|sandi|secret|rahasia|api|hash|salt|nik|npwp|rekening|paspor)/i.test(k) ? '[DISAMARKAN]' : CC.redaksi(o[k], d + 1); }); return r; };
 /* Perubahan yang menimpa milik orang lain ditolak */
@@ -102,7 +102,7 @@ CC.simpanBerkas = function (f, o) {                                  // f = {nam
 };
 
 /* ---------- izin dan sesi ---------- */
-CC.izinUser = function (u) { var r = CC.env.db.all('Role').filter(function (x) { return x.nama === u.role && !x.hapus; })[0]; var a = r ? CC.json(r.izin, []) : []; return a.concat(CC.json(u.izin_tambahan, []) || []); };
+CC.izinUser = function (u) { var r = CC.env.db.all('Role').filter(function (x) { return x.nama === u.role && !x.hapus; })[0]; var a = r ? CC.json(r.izin, []) : []; a = a.concat(CC.json(u.izin_tambahan, []) || []); if (CC.ada('Penanda_Tangan').some(function (x) { return x.id_user === u.id; })) a.push('ttd.saya'); return a; };
 CC.verifikasi = function (token, sesi) {
   var t = CC.bukaToken(token); if (!t) return null;
   if (t.j === 'asesi') { var p = CC.env.db.get('Pendaftaran', t.p); if (!p || p.hapus || p.token !== t.k) return null; if (CC.env.now().getTime() - t.i > 300000 && sesi) sesi.tokenBaru = CC.token({ j: 'asesi', p: t.p, k: t.k }, 240); return { id: 'a_' + p.id, nama: 'Asesi', role: 'Asesi', izin: [], daftar: p }; }
@@ -178,10 +178,10 @@ CC.A['auth.lupa'] = { publik: 1, tulis: 1, fn: function (ctx, p) {
   return 'Bila akun itu terdaftar, password sementara dikirim ke emailnya.';
 } };
 CC.sandiSementara = function (ctx, u, s) { var salt = CC.env.acak(24); CC.ubah(ctx, 'User', u.id, { hash: CC.hash(s, salt), salt: salt, wajib_ganti: 'ya', gagal_login: 0, terkunci_sampai: '', sandi_lupa: '', garam_lupa: '', lupa_sampai: '', batas_aktif: CC.tambahHari(CC.hariIni(), 1) + ' ' + CC.waktu().slice(11), versi_sesi: Number(u.versi_sesi || 1) + 1 }); };
-CC.antre = function (kanal, tujuan, nama, subjek, isi, paksa) { if (!paksa && CC.set(kanal === 'WA' ? 'notif_wa' : 'notif_email') !== 'ya') return; if (!tujuan) return; CC.env.db.catat('Antrean', { id: CC.env.uuid(), dibuat: CC.waktu(), kanal: kanal, tujuan: tujuan, nama: nama, subjek: subjek, isi: isi, status: 'Antri', percobaan: 0 }); CC.env.antreanBaru(); };
+CC.antre = function (kanal, tujuan, nama, subjek, isi, paksa, kunci) { if (!paksa && kunci && String(CC.set('email_mati')).split(',').indexOf(kunci) >= 0) return; if (!paksa && CC.set(kanal === 'WA' ? 'notif_wa' : 'notif_email') !== 'ya') return; if (!tujuan) return; CC.env.db.catat('Antrean', { id: CC.env.uuid(), dibuat: CC.waktu(), kanal: kanal, tujuan: tujuan, nama: nama, subjek: subjek, isi: isi, status: 'Antri', percobaan: 0 }); CC.env.antreanBaru(); };
 
 CC.A['auth.boot'] = { fn: function (ctx) {
-  var s = CC.setSemua(), pub = CC.setPublik(); if (ctx.u.wajib_ganti === 'ya') return { me: CC.saya(ctx.u), wajib_ganti: true, perlu_hp: !!ctx.u.no_hp, set: pub, izin: [], lencana: {} };
+  var s = CC.setSemua(), pub = CC.setPublik(); pub.lisensi_sampai = s.lisensi_sampai; if (ctx.u.wajib_ganti === 'ya') return { me: CC.saya(ctx.u), wajib_ganti: true, perlu_hp: !!ctx.u.no_hp, set: pub, izin: [], lencana: {} };
   var m = {}; CC.ada('Master_Data').forEach(function (r) { if (r.aktif === 'tidak') return; (m[r.kategori] = m[r.kategori] || []).push([Number(r.urutan) || 0, r.nilai]); });
   Object.keys(m).forEach(function (k) { m[k] = m[k].sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }); });
   var pola = {}; Object.keys(CC.POLA).forEach(function (k) { pola[k] = CC.POLA[k]; }); CC.ada('Pola_Nama').forEach(function (r) { pola[r.jenis] = r.pola; });

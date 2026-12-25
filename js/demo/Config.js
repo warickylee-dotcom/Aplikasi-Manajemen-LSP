@@ -2,23 +2,23 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.3.0';
+CC.VERSI = '1.4.0';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',
-  User: 'nama username email no_hp foto hash salt role status wajib_ganti gagal_login terkunci_sampai versi_sesi id_asesor id_ttd terakhir_login batas_aktif izin_tambahan sandi_lupa garam_lupa lupa_sampai',
+  User: 'nama username email no_hp foto hash salt role status wajib_ganti gagal_login terkunci_sampai versi_sesi id_asesor id_ttd terakhir_login batas_aktif izin_tambahan sandi_lupa garam_lupa lupa_sampai dash_tata',
   Role: 'nama izin bawaan',
   Master_Data: 'kategori nilai urutan aktif',
   Field_Custom: 'formulir label tipe pilihan wajib tampil urutan',
-  Skema: 'kode judul jenis nomor_dokumen biaya_per_asesi deskripsi versi aktif tampil_publik masa_berlaku jumlah_unit jumlah_elemen',
+  Skema: 'kode judul jenis nomor_dokumen biaya_per_asesi deskripsi versi aktif tampil_publik masa_berlaku jumlah_unit jumlah_elemen berlaku_sampai',
   Unit: 'id_skema versi_skema urutan kode judul standar elemen',
   Persyaratan: 'id_skema versi_skema kelompok kelompok_pilihan nama status urutan kunci',
   TUK: 'nama jenis alamat provinsi kab_kota kode_pos kapasitas status nama_pic telepon_pic tuk_sejak status_verifikasi berlaku_sampai verifikator id_spt_verifikator id_sk_tuk peta',
-  Asesor: 'nik_enkripsi nik_hmac nik_4_akhir nama gelar tempat_lahir tanggal_lahir jenis_kelamin pendidikan_terakhir instansi alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos no_hp no_wa email npwp_enkripsi bank rekening_enkripsi pemilik_rekening no_registrasi bidang id_foto tampil_foto id_ttd id_user kuasa_apl02 status_pendaftaran catatan_admin tampil_publik aktif kode_kirim',
+  Asesor: 'nik_enkripsi nik_hmac nik_4_akhir nama gelar tempat_lahir tanggal_lahir jenis_kelamin pendidikan_terakhir instansi alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos no_hp no_wa email npwp_enkripsi bank rekening_enkripsi pemilik_rekening no_registrasi bidang id_foto tampil_foto id_ttd id_user kuasa_apl02 status_pendaftaran catatan_admin tampil_publik aktif kode_kirim token slug link_dibuka gagal_buka kunci_buka skema',
   Berkas_Asesor: 'id_asesor jenis nama_file id_drive mime ukuran_kb status_verifikasi catatan',
   Sertifikat_Asesor: 'id_asesor jenis nama penerbit nomor_sertifikat nomor_blanko no_registrasi tanggal_terbit berlaku_sampai id_berkas notifikasi_terkirim',
   Instansi: 'nama jenis alamat narahubung telepon email',
-  Jadwal: 'tanggal_mulai tanggal_selesai jam_mulai jam_selesai tanggal_pra id_skema versi_skema jenis_skema tujuan skkni asesor id_tuk jenis_tuk bukti_ak01 admin_id admin_nama admin_hp kuota token link_aktif batas_link judul_link teks_link tampil_landing status hadir_final lap_status lap_ttd_asesor lap_setuju_ketua lap_stempel lap_foto alasan hadir_mode foto_selesai foto_oleh',
+  Jadwal: 'tanggal_mulai tanggal_selesai jam_mulai jam_selesai tanggal_pra id_skema versi_skema jenis_skema tujuan skkni asesor id_tuk jenis_tuk bukti_ak01 admin_id admin_nama admin_hp kuota token link_aktif batas_link judul_link teks_link tampil_landing status hadir_final lap_status lap_ttd_asesor lap_setuju_ketua lap_stempel lap_foto alasan hadir_mode foto_selesai foto_oleh batas_jam ceklis',
   Asesi: 'jenis_identitas nik_enkripsi nik_hmac nik_4_akhir nama tempat_lahir tanggal_lahir jenis_kelamin kebangsaan negara pendidikan_terakhir pekerjaan alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos telepon_rumah no_hp no_wa email punya_siapkerja email_siapkerja kantor_nama kantor_jabatan kantor_alamat kantor_kode_pos kantor_telepon kantor_fax kantor_email id_ttd id_foto izin_foto tambahan domisili',
   Pendaftaran: 'id_asesi id_jadwal id_skema id_asesor tujuan tanggal_daftar sumber nomor_absen status alasan_status kode_kirim token slug isian_baru catatan link_dibuka gagal_buka kunci_buka apl01_status apl01_keputusan apl01_tanggal apl01_penyetuju apl01_catatan apl01_waktu apl01_kirim apl02_status apl02_keputusan apl02_tanggal apl02_kirim apl02_penyetuju apl02_atas_nama apl02_alasan apl02_waktu ak01_berkas hadir hasil unit_bk tindak_lanjut hasil_catatan hasil_waktu tanggal_uji id_tuk tanggal_input status_sertifikat versi_skema hadir_foto hadir_waktu',
   Apl02: 'id_pendaftaran jawab bukti',
@@ -72,11 +72,21 @@ CC.IZIN = {
   'tagihan.lihat': ['Lihat tagihan', 'Tagihan'], 'tagihan.ubah': ['Buat invoice dan catat pembayaran', 'Tagihan'],
   'master.lihat': ['Lihat master data', 'Master Data'], 'master.ubah': ['Ubah skema dan master data', 'Master Data'],
   'landing.ubah': ['Studio landing page', 'Landing Page'], 'cetak': ['Cetak dan export', 'Export dan Cetak'],
-  'user.kelola': ['Kelola user', 'Sistem'], 'role.kelola': ['Kelola role dan izin', 'Sistem'], 'pengaturan.ubah': ['Ubah pengaturan', 'Sistem'], 'audit.lihat': ['Lihat audit log', 'Sistem'], 'data.cek': ['Backup, cek data, tempat sampah', 'Sistem'], 'dummy': ['Data dummy', 'Sistem']
+  'user.kelola': ['Kelola user', 'Sistem'], 'role.kelola': ['Kelola role dan izin', 'Sistem'], 'pengaturan.ubah': ['Ubah semua pengaturan', 'Sistem'], 'audit.lihat': ['Lihat audit log', 'Sistem'], 'data.cek': ['Backup, cek data, tempat sampah', 'Sistem'], 'dummy': ['Data dummy', 'Sistem'],
+  'set.tampilan': ['Tampilan, tema, dan susunan dashboard bawaan', 'Bagian Pengaturan'], 'set.identitas': ['Identitas LSP', 'Bagian Pengaturan'], 'set.kebijakan': ['Kebijakan', 'Bagian Pengaturan'], 'set.dokumen': ['Dokumen, nomor, dan rekening', 'Bagian Pengaturan'], 'set.email': ['Email LSP', 'Bagian Pengaturan']
 };
+/* Pengaturan yang bisa dibuka per bagian lewat izin role. NIK, keamanan, sambungan, dan impor tetap memakai izin Ubah semua pengaturan. */
+CC.SET_BAGIAN = {
+  'set.tampilan': 'tema corak corak_kuat huruf_ukuran animasi login_judul login_teks dash_kartu'.split(' '),
+  'set.identitas': 'nama_lsp nama_singkat nama_laporan kode_lsp slogan no_lisensi lisensi_sampai alamat kota telepon whatsapp email jam_layanan zona istilah_asesi situs_bnsp'.split(' '),
+  'set.kebijakan': 'masa_tunggu maks_mb tenggat_apl02 ambang_bulan peringatan_lisensi masa_sertifikat tampil_hasil_sertifikat penerima_sertifikat sertifikat_tunggu_lunas hasil_di_link kapital_otomatis singkatan'.split(' '),
+  'set.dokumen': 'versi_form apl02_dok apl02_edisi apl02_berlaku pola_invoice pola_kwitansi pola_sertifikat rekening rekening_daftar'.split(' '),
+  'set.email': 'email_cara email_nama email_dari email_balas email_mati notif_email'.split(' ')
+};
+CC.IZIN_SET = ['pengaturan.ubah'].concat(Object.keys(CC.SET_BAGIAN));
 CC.PERAN = {
   'Super Admin': ['*'],
-  'Admin LSP': Object.keys(CC.IZIN).filter(function (k) { return ['role.kelola', 'pengaturan.ubah', 'dummy', 'ttd.setuju'].indexOf(k) < 0; }),
+  'Admin LSP': Object.keys(CC.IZIN).filter(function (k) { return ['role.kelola', 'pengaturan.ubah', 'dummy', 'ttd.setuju'].indexOf(k) < 0 && !/^set\./.test(k); }),
   'Staf': [], 'Asesor': ['tugas.asesor'], 'Asesi': []
 };
 
@@ -94,7 +104,7 @@ CC.SET = {
   sesi_menit: [60, 0], batas_gagal: [5, 0], kunci_menit: [15, 0],
   tema: ['lavender', 1], corak: ['polos', 1], animasi: ['ya', 1], huruf_ukuran: ['normal', 1], login_judul: ['Kelola sertifikasi dalam satu aplikasi', 1], login_teks: ['Pendaftaran asesi, APL, uji kompetensi, sampai sertifikat, tersimpan rapi.', 1],
   apl02_dok: ['FR-APL-02', 0], apl02_edisi: ['01/01', 0], apl02_berlaku: ['2026', 0], versi_form: ['2023', 0], id_cover: ['', 0],
-  rekening: ['', 0], pola_invoice: ['{nomor}/INV/{kode_lsp}/{bulan_romawi}/{tahun}', 0], pola_sertifikat: ['{nomor}/SPU/{kode_lsp}/{bulan_romawi}/{tahun}', 0], pola_kwitansi: ['{nomor}/KW/{kode_lsp}/{bulan_romawi}/{tahun}', 0],
+  rekening: ['', 0], rekening_daftar: ['', 0], pola_invoice: ['{nomor}/INV/{kode_lsp}/{bulan_romawi}/{tahun}', 0], pola_sertifikat: ['{nomor}/SPU/{kode_lsp}/{bulan_romawi}/{tahun}', 0], pola_kwitansi: ['{nomor}/KW/{kode_lsp}/{bulan_romawi}/{tahun}', 0],
   notif_email: ['tidak', 0], notif_wa: ['tidak', 0], google_client_id: ['', 1], url_aplikasi: ['', 0], dash_kartu: ['', 0],
   hero_1: ['Uji kompetensi resmi.', 1], hero_2: ['Bekal kerja yang diakui.', 1], hero_teks: ['Daftar uji kompetensi, lengkapi berkas, dan pantau hasilnya dari HP. Semua proses sertifikasi berjalan lewat link pribadi Anda.', 1], id_hero: ['', 1],
   landing_urutan: ['klien,keunggulan,alur,skema,jadwal,asesor,struktur,galeri,ajakan,kontak', 1], landing_sembunyi: ['', 1], ajakan_judul: ['Siap mengikuti uji kompetensi?', 1], ajakan_teks: ['Pilih jadwal yang sesuai, lalu isi formulir pendaftarannya dari HP.', 1], tampil_foto_asesor: ['ya', 1],

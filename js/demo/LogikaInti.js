@@ -103,8 +103,14 @@ CC.simpanBerkas = function (f, o) {                                  // f = {nam
 
 /* ---------- izin dan sesi ---------- */
 CC.izinUser = function (u) { var r = CC.env.db.all('Role').filter(function (x) { return x.nama === u.role && !x.hapus; })[0]; var a = r ? CC.json(r.izin, []) : []; a = a.concat(CC.json(u.izin_tambahan, []) || []); if (CC.ada('Penanda_Tangan').some(function (x) { return x.id_user === u.id; })) a.push('ttd.saya'); return a; };
+CC.sesiTugas = function (a) { return CC.token({ j: 'tugas', a: a.id, k: a.token }, Number(CC.set('sesi_menit')) || 60); };
+/* Asesor yang masuk lewat link pribadinya: hanya bisa mengerjakan jadwal miliknya sendiri, tanpa akun dan password */
+CC.ctxTugas = function (a) { var u = { id: 'as_' + a.id, nama: CC.namaAsesor(a), username: '', email: a.email, no_hp: a.no_hp, foto: a.id_foto || '', role: 'Asesor', id_asesor: a.id, id_ttd: a.id_ttd, status: 'Aktif', diubah: a.diubah, wajib_ganti: '' }; return { id: u.id, nama: u.nama, role: 'Asesor', izin: ['tugas.asesor'], u: u, id_asesor: a.id, login: '', link: true }; };
+CC.asesorSiap = function (a) { return !!a && !a.hapus && a.aktif !== 'tidak' && a.status_pendaftaran === 'Disetujui'; };
 CC.verifikasi = function (token, sesi) {
   var t = CC.bukaToken(token); if (!t) return null;
+  if (t.j === 'tugas') { var s = CC.env.db.get('Asesor', t.a); if (!CC.asesorSiap(s) || !s.token || s.token !== t.k) return null; if (CC.env.now().getTime() - t.i > 300000 && sesi) sesi.tokenBaru = CC.sesiTugas(s); return CC.ctxTugas(s); }
+  if (t.j !== 'asesi' && t.j !== 'user') return null;
   if (t.j === 'asesi') { var p = CC.env.db.get('Pendaftaran', t.p); if (!p || p.hapus || p.token !== t.k) return null; if (CC.env.now().getTime() - t.i > 300000 && sesi) sesi.tokenBaru = CC.token({ j: 'asesi', p: t.p, k: t.k }, 240); return { id: 'a_' + p.id, nama: 'Asesi', role: 'Asesi', izin: [], daftar: p }; }
   var u = CC.env.db.get('User', t.u); if (!u || u.hapus || u.status !== 'Aktif' || String(u.versi_sesi || 1) !== String(t.v)) return null;
   if (CC.env.now().getTime() - t.i > 300000 && sesi) sesi.tokenBaru = CC.sesiUser(u, t.l);
@@ -148,7 +154,7 @@ CC.berhasilMasuk = function (u, cara) {
   CC.ubah({ nama: u.nama }, 'User', u.id, { gagal_login: 0, terkunci_sampai: '', terakhir_login: CC.waktu(), batas_aktif: '', sandi_lupa: '', garam_lupa: '', lupa_sampai: '' });
   CC.log({ nama: u.nama, role: u.role }, 'Masuk', u.username, cara); return { token: CC.sesiUser(u), wajib_ganti: u.wajib_ganti === 'ya', me: CC.saya(u) };
 };
-CC.saya = function (u) { return { id: u.id, nama: u.nama, username: u.username, email: u.email, no_hp: u.no_hp, foto: u.foto, role: u.role, id_asesor: u.id_asesor || '', punya_ttd: !!u.id_ttd }; };
+CC.saya = function (u) { return { id: u.id, nama: u.nama, username: u.username, email: u.email, no_hp: u.no_hp, foto: u.foto, role: u.role, id_asesor: u.id_asesor || '', punya_ttd: !!u.id_ttd, link: /^as_/.test(u.id) || undefined }; };
 CC.A['auth.login'] = { publik: 1, tulis: 1, fn: function (ctx, p) {
   var nama = CC.teks(p.username, 100).toLowerCase(), u = !nama ? null : CC.ada('User').filter(function (x) { return String(x.username).toLowerCase() === nama || String(x.email).toLowerCase() === nama; })[0];
   var umum = 'Username atau password salah.', kini = CC.env.now().getTime();
@@ -167,6 +173,7 @@ CC.A['auth.login'] = { publik: 1, tulis: 1, fn: function (ctx, p) {
 CC.A['auth.google'] = { publik: 1, tulis: 1, fn: function (ctx, p) { var email = CC.env.googleEmail(p.kredensial, CC.set('google_client_id')); CC.cek(email, 'Akun Google tidak bisa diperiksa.', 'LOGIN'); var u = CC.ada('User').filter(function (x) { return String(x.email).toLowerCase() === email.toLowerCase() && x.status === 'Aktif'; })[0]; CC.cek(u, 'Email ' + email + ' belum terdaftar. Hubungi admin LSP.', 'LOGIN'); return CC.berhasilMasuk(u, 'Google'); } };
 CC.sandiKuat = function (s) { s = String(s || ''); CC.cek(s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s), 'Password minimal 8 karakter, berisi huruf dan angka.'); CC.cek(s !== '12345678', 'Password itu tidak boleh dipakai.'); };
 CC.A['auth.ganti'] = { tulis: 1, fn: function (ctx, p) {
+  CC.cek(!ctx.link, 'Anda masuk lewat link asesor, jadi tidak memakai password.');
   var u = CC.ambil('User', ctx.id); CC.cek(CC.samaAman(CC.hash(String(p.lama), u.salt), u.hash), 'Password lama tidak cocok.');
   if (u.wajib_ganti === 'ya' && u.no_hp) CC.cek(String(p.hp4) === String(u.no_hp).slice(-4), 'Empat digit terakhir nomor HP tidak cocok.');
   CC.sandiKuat(p.baru); CC.cek(p.baru !== p.lama, 'Password baru harus berbeda.'); var salt = CC.env.acak(24);
@@ -185,9 +192,10 @@ CC.A['auth.boot'] = { fn: function (ctx) {
   var m = {}; CC.ada('Master_Data').forEach(function (r) { if (r.aktif === 'tidak') return; (m[r.kategori] = m[r.kategori] || []).push([Number(r.urutan) || 0, r.nilai]); });
   Object.keys(m).forEach(function (k) { m[k] = m[k].sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }); });
   var pola = {}; Object.keys(CC.POLA).forEach(function (k) { pola[k] = CC.POLA[k]; }); CC.ada('Pola_Nama').forEach(function (r) { pola[r.jenis] = r.pola; });
-  return { me: CC.saya(ctx.u), izin: ctx.izin, set: pub, extra: { peringatan_lisensi: s.peringatan_lisensi, tenggat_apl02: s.tenggat_apl02, pasang: !s.pasang_selesai && CC.punya(ctx, 'pengaturan.ubah'), cetak: CC.json(s.cetak, {}), nik_tampil: s.nik_tampil, dash_kartu: s.dash_kartu }, master: m, pola: pola, lencana: CC.lencana(ctx), login: ctx.login };
+  return { me: CC.saya(ctx.u), izin: ctx.izin, set: pub, extra: { peringatan_lisensi: s.peringatan_lisensi, tenggat_apl02: s.tenggat_apl02, pasang: !s.pasang_selesai && CC.punya(ctx, 'pengaturan.ubah'), cetak: CC.json(s.cetak, {}), nik_tampil: s.nik_tampil, dash_kartu: s.dash_kartu, dash_tata: ctx.u.dash_tata || '' }, master: m, pola: pola, lencana: CC.lencana(ctx), login: ctx.login };
 } };
 CC.A['profil.simpan'] = { tulis: 1, fn: function (ctx, p) {
+  if (ctx.link) { var as = CC.ambil('Asesor', ctx.id_asesor, 'Data asesor tidak ditemukan.'), ox = {}; if (p.email !== undefined) { CC.cek(CC.emailValid(p.email), 'Format email belum benar.'); ox.email = CC.teks(p.email, 120); } if (p.no_hp !== undefined) { ox.no_hp = CC.hp(p.no_hp); CC.cek(CC.hpValid(ox.no_hp), 'Nomor HP belum benar.'); } if (p.ttd) { ox.id_ttd = CC.simpanBerkas(p.ttd, { jenis: 'gambar', folder: 'Tanda Tangan', nama: 'TTD ' + as.nama }).id; if (as.id_user && CC.ambil('User', as.id_user)) CC.ubah(ctx, 'User', as.id_user, { id_ttd: ox.id_ttd }); } if (p.kuasa_apl02 !== undefined) { ox.kuasa_apl02 = p.kuasa_apl02 ? 'ya' : ''; CC.log(ctx, p.kuasa_apl02 ? 'Memberi kuasa APL 02' : 'Mencabut kuasa APL 02', as.nama, 'lewat link asesor'); } return CC.saya(CC.ctxTugas(CC.ubah(ctx, 'Asesor', as.id, ox)).u); }
   var u = ctx.u, patch = {}; if (p.email !== undefined) { CC.cek(!p.email || CC.emailValid(p.email), 'Format email belum benar.'); patch.email = CC.teks(p.email, 120); CC.cek(!patch.email || !CC.ada('User').some(function (x) { return x.id !== u.id && String(x.email).toLowerCase() === patch.email.toLowerCase(); }), 'Email itu sudah dipakai user lain.'); } if (p.no_hp !== undefined) patch.no_hp = CC.hp(p.no_hp);
   if (p.foto) patch.foto = CC.simpanBerkas(p.foto, { jenis: 'gambar', folder: 'Profil', nama: 'Foto ' + u.nama }).id;
   if (p.ttd) { patch.id_ttd = CC.simpanBerkas(p.ttd, { jenis: 'gambar', folder: 'Tanda Tangan', nama: 'TTD ' + u.nama }).id; if (u.id_asesor) CC.ubah(ctx, 'Asesor', u.id_asesor, { id_ttd: patch.id_ttd }); }

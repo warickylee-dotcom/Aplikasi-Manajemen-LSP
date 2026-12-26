@@ -2,7 +2,7 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.4.1';
+CC.VERSI = '1.5.0';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',
@@ -96,7 +96,7 @@ CC.SET = {
   slogan: ['Sertifikasi kompetensi hotel dan pariwisata', 1], no_lisensi: ['', 1], lisensi_sampai: ['', 1],
   alamat: ['Jl. Sei Batangserangan No 83, Kel. Babura, Kec. Medan Baru 20154, Kota Medan, Sumatera Utara', 1], kota: ['Medan', 1], telepon: ['0819887878 / 081818883838', 1], whatsapp: ['0819887878', 1], email: ['lsphotpari2026@gmail.com', 1],
   jam_layanan: ['Senin sampai Jumat, 08.00 - 16.00 WIB', 1], peta: ['', 1], media_sosial: ['', 1], profil_lsp: ['', 1], visi: ['', 1], misi: ['', 1],
-  id_logo: ['', 1], id_kop: ['', 0], id_stempel: ['', 0], id_ttd_ketua: ['', 0], nama_ketua: ['', 0], jabatan_ketua: ['Ketua LSP', 0], masa_ketua: ['', 0],
+  id_logo: ['', 1], id_ikon: ['', 1], id_kop: ['', 0], id_stempel: ['', 0], id_ttd_ketua: ['', 0], nama_ketua: ['', 0], jabatan_ketua: ['Ketua LSP', 0], masa_ketua: ['', 0],
   zona: ['WIB', 1], situs_bnsp: ['https://bnsp.go.id', 1], istilah_asesi: ['Asesi', 1], istilah_tuk: ['TUK', 1],
   masa_tunggu: [30, 0], maks_mb: [2, 1], tenggat_apl02: [3, 0], peringatan_lisensi: [90, 0], ambang_bulan: ['6,3,2,1', 0], masa_sertifikat: [3, 0],
   tampil_hasil_sertifikat: ['tidak', 0], penerima_sertifikat: ['hadir', 0], sertifikat_tunggu_lunas: ['tidak', 0], hasil_di_link: ['ya', 0],

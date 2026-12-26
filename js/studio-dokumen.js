@@ -105,8 +105,10 @@ Hal['studio/dokumen'] = {
   siap: function (c) {
     var s = c.st; s.draf = s.draf || {}; s.riw = s.riw || {}; s.isi = s.isi || {}; s.z = s.z || 1;
     var mulai = function () { if (c.basi()) return; if (!DOK_S.concat(SDK.r.jenis.map(function (j) { return ['surat:' + j.id]; })).some(function (x) { return x[0] === s.k; })) s.k = 'apl01'; pilihDok(c); kanvasD(c); panelD(c); };
-    var ambil = function () { return API.panggil('cetak.data', { jenis: 'contoh', studio: 1 }, { diam: true }).then(function (r) { SDK.r = r; SDK.G = gbrC(r); SDK.G.c1 = SDK.G[(r.ketua || {}).ttd] || TTD_C; SDK.G.c2 = SDK.G[(r.ketua || {}).stempel] || STP_C; SDK.B = {}; }); };
-    Promise.all([ambil(), document.fonts ? Promise.all(['11pt Carlito', 'bold 11pt Carlito', 'italic 11pt Carlito', '12pt Tinos', 'bold 12pt Tinos', 'italic 8pt Tinos', '11pt Inter'].map(function (f) { return document.fonts.load(f); })) : 0]).then(mulai, function (e) { $('[data-pn]', c.el).innerHTML = kosong('Studio belum bisa dibuka', e.message, '<button class="t u" onclick="Router.segar()">Coba lagi</button>', 'triangle-alert'); });
+    var ambil = function () { return API.panggil('cetak.data', { jenis: 'contoh', studio: 1 }, { diam: true }).then(function (r) { SDK.id = App.me && App.me.id; SDK.r = r; SDK.sd = sidik(r); SDK.G = gbrC(r); SDK.G.c1 = SDK.G[(r.ketua || {}).ttd] || TTD_C; SDK.G.c2 = SDK.G[(r.ketua || {}).stempel] || STP_C; SDK.B = {}; }); };
+    /* Kunjungan berikutnya langsung tampil, lalu diperbarui bila isinya berubah dan belum ada yang sedang diedit */
+    var dulu = SDK.r && SDK.id === App.me.id ? SDK.sd : null; if (dulu !== null) ambil().then(function () { if (SDK.sd !== dulu && !c.basi() && !Object.keys(s.draf).length) mulai(); }, function () { }); else SDK.r = null;
+    Promise.all([dulu !== null ? 0 : ambil(), document.fonts ? Promise.all(['11pt Carlito', 'bold 11pt Carlito', 'italic 11pt Carlito', '12pt Tinos', 'bold 12pt Tinos', 'italic 8pt Tinos', '11pt Inter'].map(function (f) { return document.fonts.load(f); })) : 0]).then(mulai, function (e) { $('[data-pn]', c.el).innerHTML = kosong('Studio belum bisa dibuka', e.message, '<button class="t u" onclick="Router.segar()">Coba lagi</button>', 'triangle-alert'); });
     var K = $('.kertas', c.el), tr = null;
     K.addEventListener('pointerdown', function (e) { var u = e.target.closest('[data-ks]'); if (!u) return; tr = { u: u, k: u.dataset.ks, x: e.clientX, y: e.clientY, siap: u.dataset.ks === s.pil && bisaGeser(u) }; if (tr.siap) { e.preventDefault(); u.setPointerCapture(e.pointerId); } });
     K.addEventListener('pointermove', function (e) { if (!tr || !tr.siap) return; var z = (+K.style.zoom || 1) * 3.7795 * SK, dx = (e.clientX - tr.x) / z, dy = (e.clientY - tr.y) / z; if (!tr.g && Math.abs(dx) + Math.abs(dy) < .8) return; if (!tr.g) { tr.g = 1; ingatD(c); tr.o = Object.assign({}, bagD(c, tr.k)); } var o = bagD(c, tr.k, 1); o.x = +((+tr.o.x || 0) + dx).toFixed(1); o.y = +((+tr.o.y || 0) + dy).toFixed(1); $$('[data-ks]', K).forEach(function (q) { if (q.dataset.ks !== tr.k) return; if (q.classList.contains('tt')) q.style.transform = 'translate(' + o.x + 'mm,' + o.y + 'mm) scale(' + (o.k || 1) + ')'; else { if (q.classList.contains('tu')) q.style.display = 'inline-block'; q.style.translate = o.x + 'mm ' + o.y + 'mm'; } }); });
@@ -134,6 +136,8 @@ Hal['studio/dokumen'] = {
     }
   }
 };
+/* Tombol baru bekerja setelah dokumennya selesai dimuat */
+(function (A) { Object.keys(A).forEach(function (k) { var f = A[k]; A[k] = function (c) { var d = $('[data-dok]', c.el); if (!SDK.r || !d || d.options.length < 2) return; return f.apply(this, arguments); }; }); })(Hal['studio/dokumen'].aksi);
 function namaDok(k) { var d = DOK_S.find(function (x) { return x[0] === k; }), j = !d && SDK.r && SDK.r.jenis.find(function (x) { return 'surat:' + x.id === k; }); return d ? d[1] : j ? j.nama : k; }
 function aturD(c, tulis) { var s = c.st, a = s.draf[s.k] || (SDK.r.set.studio || {})[s.k] || {}; if (tulis && !s.draf[s.k]) a = s.draf[s.k] = JSON.parse(JSON.stringify(a)); if (tulis) a.u = a.u || {}; return a; }
 function bagD(c, k, tulis) { var a = aturD(c, tulis); if (k.slice(0, 2) === 'b:') return (a.b || []).find(function (x) { return 'b:' + x.id === k; }) || {}; if (tulis) return a.u[k] = a.u[k] || {}; return (a.u || {})[k] || {}; }

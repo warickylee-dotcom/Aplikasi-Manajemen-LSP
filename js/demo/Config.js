@@ -2,7 +2,7 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.7.0';
+CC.VERSI = '1.8.0';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',
@@ -20,9 +20,9 @@ CC.TABEL = {
   Instansi: 'nama jenis alamat narahubung telepon email',
   Jadwal: 'tanggal_mulai tanggal_selesai jam_mulai jam_selesai tanggal_pra id_skema versi_skema jenis_skema tujuan skkni asesor id_tuk jenis_tuk bukti_ak01 admin_id admin_nama admin_hp kuota token link_aktif batas_link judul_link teks_link tampil_landing status hadir_final lap_status lap_ttd_asesor lap_setuju_ketua lap_stempel lap_foto alasan hadir_mode foto_selesai foto_oleh batas_jam ceklis',
   Asesi: 'jenis_identitas nik_enkripsi nik_hmac nik_4_akhir nama tempat_lahir tanggal_lahir jenis_kelamin kebangsaan negara pendidikan_terakhir pekerjaan alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos telepon_rumah no_hp no_wa email punya_siapkerja email_siapkerja kantor_nama kantor_jabatan kantor_alamat kantor_kode_pos kantor_telepon kantor_fax kantor_email id_ttd id_foto izin_foto tambahan domisili',
-  Sumber_Siswa: 'nama jenis alamat tab baris_judul peta kunci_enkripsi cara_kunci otomatis terakhir jumlah hasil_akhir galat',
+  Sumber_Siswa: 'nama jenis alamat tab baris_judul peta kunci_enkripsi cara_kunci otomatis terakhir jumlah hasil_akhir galat cara_tarik',
   Siswa: 'id_sumber nik_enkripsi nik_hmac nik_4_akhir nama tempat_lahir tanggal_lahir jenis_kelamin pendidikan_terakhir pekerjaan alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos no_hp no_wa email kantor_nama kelompok sidik_isi',
-  Sumber_Instruktur: 'nama jenis alamat tab baris_judul peta kunci_enkripsi cara_kunci otomatis terakhir jumlah hasil_akhir galat',
+  Sumber_Instruktur: 'nama jenis alamat tab baris_judul peta kunci_enkripsi cara_kunci otomatis terakhir jumlah hasil_akhir galat cara_tarik',
   Instruktur: 'id_sumber nik_enkripsi nik_hmac nik_4_akhir nama gelar tempat_lahir tanggal_lahir jenis_kelamin pendidikan_terakhir instansi bidang alamat_lengkap provinsi kab_kota kecamatan kelurahan kode_pos no_hp no_wa email no_registrasi nomor_sertifikat nomor_blanko tanggal_terbit berlaku_sampai npwp_enkripsi bank rekening_enkripsi pemilik_rekening sidik_isi',
   Pendaftaran: 'id_asesi id_jadwal id_skema id_asesor tujuan tanggal_daftar sumber nomor_absen status alasan_status kode_kirim token slug isian_baru catatan link_dibuka gagal_buka kunci_buka apl01_status apl01_keputusan apl01_tanggal apl01_penyetuju apl01_catatan apl01_waktu apl01_kirim apl02_status apl02_keputusan apl02_tanggal apl02_kirim apl02_penyetuju apl02_atas_nama apl02_alasan apl02_waktu ak01_berkas hadir hasil unit_bk tindak_lanjut hasil_catatan hasil_waktu tanggal_uji id_tuk tanggal_input status_sertifikat versi_skema hadir_foto hadir_waktu',
   Apl02: 'id_pendaftaran jawab bukti',

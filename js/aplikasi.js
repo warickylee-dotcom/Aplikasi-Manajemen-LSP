@@ -151,9 +151,12 @@ var Router = {
 /* Simpan lalu tampilkan data terbaru dalam satu panggilan */
 function simpan(b, aksi, p, pesan, akar, o) {
   var dlg = b && b.closest && b.closest('.tirai'), c0 = Router.kini;
-  var pr = kerja(b, function () { return T(aksi, p, Object.assign({ sesudah: Router.muat() }, o)); }, pesan, akar).then(function (r) { if (!(o && o.diamDiam)) { if (dlg && dlg.hidden && (Router.kini !== c0 || $('.tirai') || sedangKetik())) { Router.perlu = 1; if (!$('.tirai')) Router.segarDiam(); } else Router.segar(); } return r; });
+  var pr = kerja(b, function () { return T(aksi, p, Object.assign({ sesudah: Router.muat() }, o)); }, pesan, akar).then(function (r) { if (!(o && o.diamDiam)) { if (Router.kini !== c0 || (dlg && dlg.hidden && ($('.tirai') || sedangKetik()))) { Router.perlu = 1; if (!$('.tirai')) Router.segarDiam(); } else Router.segar(); } return r; });
   pr.tulis = 1; return pr;
 }
+/* Pindah halaman sesudah menyimpan hanya bila orangnya masih di halaman yang sama. Kalau sudah membuka menu lain, ia tidak ditarik kembali. */
+function lanjutKe(c, hash) { if (Router.kini === c) location.hash = hash; }
+function segarBila(c) { if (Router.kini === c) return Router.segar(); }
 function sedangKetik() { var a = document.activeElement; return !!(a && a.closest && a.closest('.gulir') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.dataset.cari === undefined); }
 /* Saat menu baru masih dimuat, layar lama masih terlihat sebentar. Tombolnya tidak boleh dijalankan sebagai tombol menu yang baru. */
 function layarLama(e) { var w = $('#isi'), c = Router.kini; return !!(w && c && w._no !== c.no && w.contains(e.target)); }

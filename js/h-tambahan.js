@@ -69,7 +69,7 @@ function ubahPenanda(c, b) {
 }
 
 /* ---------- absensi asesor ---------- */
-function swafoto(c, b, aksi, isi, pesan) { var f = b.files[0], j = c.d[1].jadwal, l = b.closest('label'); b.value = ''; if (!f) return; if (l) l.classList.add('sibuk'); return capFoto(f, [App.me.nama, j.skema, j.tuk, waktuKini()]).then(function (x) { return T(aksi, Object.assign({ berkas: x }, isi), { sesudah: Router.muat() }); }).then(function () { roti(pesan); Router.segar(); }, function (e) { if (l) l.classList.remove('sibuk'); roti(e.message, 'bahaya'); }); }
+function swafoto(c, b, aksi, isi, pesan) { var f = b.files[0], j = c.d[1].jadwal, l = b.closest('label'); b.value = ''; if (!f) return; if (l) l.classList.add('sibuk'); return capFoto(f, [App.me.nama, j.skema, j.tuk, waktuKini()]).then(function (x) { return T(aksi, Object.assign({ berkas: x }, isi), { sesudah: Router.muat() }); }).then(function () { roti(pesan); segarBila(c); }, function (e) { if (l) l.classList.remove('sibuk'); roti(e.message, 'bahaya'); }); }
 halUji('uji/absen', {
   judul: 'Absensi Asesor', alat: function () { return ''; },
   gambar: function (c, d) {

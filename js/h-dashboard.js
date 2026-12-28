@@ -24,7 +24,7 @@ Hal.dashboard = {
     i.oninput = debounce(function () { var v = i.value.trim().toLowerCase(); if (v.length < 2) { $('#hc').innerHTML = ''; return; } if (rapiNik(v)) Q('cari.nik', { nik: rapiNik(v) }).then(function (x) { tampil(x, v); }); else Q('cari.indeks').then(function (x) { var f = function (r) { return r.join(' ').toLowerCase().indexOf(v) >= 0; }; tampil({ asesi: x.asesi.filter(f), asesor: x.asesor.filter(f), skema: x.skema.filter(f) }, v); }); }, 100);
   },
   aksi: {
-    segar: function (c) { var m = Hal.dashboard.muat(c.st)[0]; Q(m[0], m[1], { paksa: true }).then(function () { Router.segar(); roti('Dashboard diperbarui.'); }); }, kal: geserBulan
+    segar: function (c) { var m = Hal.dashboard.muat(c.st)[0]; Q(m[0], m[1], { paksa: true }).then(function () { segarBila(c); roti('Dashboard diperbarui.'); }); }, kal: geserBulan
   }
 };
 /* ---------- kartu dashboard ----------

@@ -29,7 +29,7 @@ function pakaiTema() {
 /* ---------- menu: [id, label, ikon, izin, [[tab, label, izin, lencana]]] ---------- */
 var TA = 'tugas.asesor', IZIN_SET = ['pengaturan.ubah', 'set.identitas', 'set.tampilan', 'set.kebijakan', 'set.dokumen', 'set.email', 'set.siswa', 'set.instruktur'];
 /* Alamat halaman lama yang sudah pindah menu tetap bisa dibuka */
-var PINDAH_HAL = { 'sertifikat/studio': 'studio/sertifikat', 'cetak/dokumen': 'studio/dokumen', 'landing/studio': 'studio/landing', 'master/skema': 'skema' };
+var PINDAH_HAL = { 'sertifikat/studio': 'studio/sertifikat', 'cetak/dokumen': 'studio/dokumen', 'landing/studio': 'studio/landing', 'master/skema': 'skema', 'surat/kop': 'sistem/atur?b=kop' };
 var MENU = [
   ['dashboard', 'Dashboard', 'layout-dashboard', ['dashboard.lihat', TA], []],
   ['asesi', 'Data Asesi', 'users', ['asesi.lihat', 'nik.putuskan', 'link.kelola', 'impor', TA], [['data', 'Data Asesi', ['asesi.lihat', TA]], ['nik', 'Persetujuan NIK', 'nik.putuskan', 'nik'], ['link', 'Link Asesi', 'link.kelola'], ['impor', 'Impor Excel', 'impor'], ['siswa', 'Data Siswa', '@siswa']]],
@@ -41,14 +41,14 @@ var MENU = [
   ['skema', 'Skema', 'graduation-cap', ['master.lihat'], []],
   ['uji', 'Pelaksanaan', 'calendar-days', ['jadwal.lihat', TA], [['jadwal', 'Jadwal Uji', ['jadwal.lihat', TA]], ['selesai', 'Jadwal Selesai', ['jadwal.lihat', TA]], ['hadir', 'Daftar Hadir', ['hadir.ubah', 'jadwal.lihat']], ['ak01', 'AK 01', ['ak01.ubah', 'jadwal.lihat']], ['absen', 'Absensi Asesor', ['jadwal.lihat', TA]], ['foto', 'Foto Lapangan', ['foto.ubah', TA]], ['hasil', 'Hasil Uji', ['hasil.isi', TA]], ['lapasesor', 'Laporan Asesor', ['jadwal.lihat', TA]], ['laporan', 'Laporan Asesmen', ['laporan.ubah', TA], 'laporan']]],
   ['sertifikat', 'Sertifikat', 'award', ['sertifikat.ubah', 'kompetensi.ubah'], [['penyelesaian', 'Sertifikat Penyelesaian', 'sertifikat.ubah'], ['kompetensi', 'Sertifikat Kompetensi', ['kompetensi.ubah', 'sertifikat.ubah'], 'habis']]],
-  ['surat', 'Persuratan', 'mail', ['surat.lihat', 'ttd.setuju', 'ttd.saya', 'stempel', TA], [['register', 'Surat Keluar', ['surat.lihat', TA], 'surat'], ['masuk', 'Surat Masuk', ['surat.lihat', 'surat.ubah', 'ttd.setuju'], 'masuk'], ['arsip', 'Arsip Surat Keluar', ['surat.lihat', 'surat.ubah']], ['ttd', 'Persetujuan Tanda Tangan', ['ttd.setuju', 'ttd.saya'], 'ttd'], ['jenis', 'Jenis dan Penomoran', 'surat.jenis'], ['kop', 'Kop, Tanda Tangan, Stempel', 'stempel']]],
+  ['surat', 'Persuratan', 'mail', ['surat.lihat', 'ttd.setuju', 'ttd.saya', TA], [['register', 'Surat Keluar', ['surat.lihat', TA], 'surat'], ['masuk', 'Surat Masuk', ['surat.lihat', 'surat.ubah', 'ttd.setuju'], 'masuk'], ['arsip', 'Arsip Surat Keluar', ['surat.lihat', 'surat.ubah']], ['ttd', 'Persetujuan Tanda Tangan', ['ttd.setuju', 'ttd.saya'], 'ttd'], ['jenis', 'Jenis dan Penomoran', 'surat.jenis']]],
   ['cetak', 'Export dan Cetak', 'printer', ['cetak'], [['berkas', 'Cetak Berkas Sekaligus', 'cetak'], ['export', 'Export Data', 'cetak'], ['nama', 'Penamaan Berkas', 'cetak'], ['atur', 'Pengaturan Cetak', 'cetak'], ['riwayat', 'Riwayat Unggahan', 'cetak']]],
   ['studio', 'Studio', 'palette', ['studio.ubah', 'link.kelola', 'dashboard.lihat', 'landing.ubah'], [['dokumen', 'Studio Dokumen', 'studio.ubah'], ['sertifikat', 'Studio Sertifikat', 'studio.ubah'], ['link', 'Studio Link Pendaftaran', 'link.kelola'], ['dashboard', 'Studio Dashboard', 'dashboard.lihat'], ['landing', 'Studio Landing Page', 'landing.ubah']]],
   ['tagihan', 'Tagihan', 'receipt', ['tagihan.lihat'], []],
   ['bantuan', 'Bantuan', 'circle-help', [], [['panduan', 'Panduan Pemakaian', []], ['pasang', 'Pasang Aplikasi', []]]],
   ['master', 'Master Data', 'database', ['master.lihat'], [['instansi', 'Instansi', 'master.lihat'], ['pilihan', 'Pilihan Isian', 'master.lihat'], ['field', 'Field Custom', 'master.lihat']]],
   ['user', 'Manajemen User', 'user-cog', ['user.kelola', 'role.kelola'], [['data', 'User', 'user.kelola'], ['role', 'Role dan Izin', 'role.kelola']]],
-  ['sistem', 'Pengaturan', 'settings', IZIN_SET.concat('audit.lihat', 'data.cek', 'dummy'), [['atur', 'Pengaturan', IZIN_SET], ['audit', 'Audit Log', 'audit.lihat'], ['data', 'Backup dan Cek Data', 'data.cek'], ['sampah', 'Tempat Sampah', 'data.cek'], ['dummy', 'Data Dummy', 'dummy']]],
+  ['sistem', 'Pengaturan', 'settings', IZIN_SET.concat('stempel', 'audit.lihat', 'data.cek', 'dummy'), [['atur', 'Pengaturan', IZIN_SET.concat('stempel')], ['audit', 'Audit Log', 'audit.lihat'], ['data', 'Backup dan Cek Data', 'data.cek'], ['sampah', 'Tempat Sampah', 'data.cek'], ['dummy', 'Data Dummy', 'dummy']]],
   ['landing', 'Landing Page', 'globe', ['landing.ubah'], [['klien', 'Logo Klien', 'landing.ubah'], ['galeri', 'Galeri Kegiatan', 'landing.ubah'], ['struktur', 'Struktur Organisasi', 'landing.ubah'], ['narahubung', 'Narahubung', 'landing.ubah']]],
   ['pesan', 'Komunikasi', 'message-square', ['link.kelola'], []]
 ];
@@ -140,6 +140,11 @@ var Router = {
       if (y) { c.el.scrollTop = y[0]; bd = $('.bidang', c.el); if (bd) { bd.scrollTop = y[1]; bd.scrollLeft = y[2]; } } if (fk !== null) { var s = $('[data-cari]', w); if (s) { s.focus(); s.setSelectionRange(fk, fk); } }
     };
     if (penuh) { taruh(siap); dt.forEach(function (x) { Q(x[0], x[1]); }); return Promise.resolve(); }
+    /* Sesudah menyimpan, menu lain langsung tampil dengan isi terakhirnya, lalu diperbarui begitu jawaban server datang. Formulir tetap menunggu data terbaru. */
+    var usang = baru && !H.kunciIsi && dt.map(function (x) { var e = Data.c[Data.k(x[0], x[1])]; return e ? e.d : null; });
+    if (usang && usang.every(function (x) { return x !== null; })) {
+      taruh(usang); Muat.mulai(); return Promise.all(dt.map(function (x) { return Q(x[0], x[1]); })).then(function (d) { Muat.selesai(); if (c.basi()) return; if ($('.tirai') || sedangKetik()) { Router.perlu = 1; return; } if (sidik(d) !== sidik(usang)) return Router.lukis(c, false); c.d = d; }, function (e) { Muat.selesai(); if (c.basi() || e.code === 'AUTH_REQUIRED') return; dt.forEach(function (x) { var k = Data.k(x[0], x[1]); if (Data.c[k] && Data.c[k].tulis) delete Data.c[k]; }); return Router.lukis(c, true); });
+    }
     var cp = baru && H.cepat && H.cepat(c); if (cp) { w._no = 0; w.scrollTop = 0; w.innerHTML = Router.kepala(c, null) + '<div class="gulir">' + cp + '</div>'; Gbr.isi(w); } else if (baru) t = setTimeout(function () { if (!c.basi()) w.innerHTML = Router.kepala(c, null) + '<div class="gulir ' + (H.tetap ? 'tetap' : '') + '">' + (H.tetap ? '<div class="alat"><span class="rk" style="width:300px;max-width:100%;height:40px;border-radius:12px"></span></div>' + tabel([{ l: 'Nama', w: 240 }, { l: '', w: 200 }, { l: '', w: 170 }, { l: '', w: 170 }, { l: '', w: 170 }], null) : '<div class="kk">' + Array(6).fill('<div class="kartu"><span class="rk" style="width:36px;height:36px;border-radius:50%"></span><br><span class="rk" style="width:60%"></span><br><span class="rk"></span></div>').join('') + '</div>') + '</div>'; }, 90);
     return Promise.all(dt.map(function (x) { return Q(x[0], x[1]); })).then(taruh, function (e) { clearTimeout(t); if (c.basi() || e.code === 'AUTH_REQUIRED') return; if (e.code === 'GANTI_SANDI') { App.ganti = true; Pub.ganti(); return; } w.innerHTML = Router.kepala(c, null) + '<div class="gulir">' + kosong('Data belum bisa dimuat', e.message, '<button class="t u" onclick="Router.segar()">' + ik('refresh-cw') + 'Coba lagi</button>', 'triangle-alert') + '</div>'; });
   },

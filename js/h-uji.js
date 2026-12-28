@@ -87,9 +87,10 @@ function kirimJ(c, b, terbit) { pungutJ(c).then(function () { return kerja(b, fu
 function jadwalUji(d, c) { var a = d.filter(function (j) { return j.status !== 'Draf' && j.status !== 'Dibatalkan'; }), h0 = hariIni(); return a.find(function (j) { return j.id === c.st.jadwal; }) || a.find(function (j) { return j.id === Router.jdw; }) || a.slice().sort(function (x, y) { return Math.abs(new Date(x.tanggal) - new Date(h0)) - Math.abs(new Date(y.tanggal) - new Date(h0)); })[0]; }
 function halUji(id, o) {
   Hal[id] = {
-    tetap: o.tetap, judul: o.judul, kunciIsi: o.kunciIsi, muat: function (s, c) { var l = Data.ada('jadwal.list', {}), j = l && jadwalUji(l, { st: s }); return [['jadwal.list', {}]].concat(j ? [['uji.data', { id: j.id }]] : []); },
+    tetap: o.tetap, judul: o.judul, kunciIsi: o.kunciIsi, muat: function (s, c) { var e = Data.c[Data.k('jadwal.list', {})], j = e && jadwalUji(e.d, { st: s });   /* daftar jadwal terakhir cukup untuk tahu jadwal mana yang dibuka, jadi keduanya diminta sekaligus */
+      return [['jadwal.list', {}]].concat(j ? [['uji.data', { id: j.id }]] : []); },
     gambar: function (c, d) {
-      var a = d[0].filter(function (j) { return j.status !== 'Draf' && j.status !== 'Dibatalkan'; }), j = jadwalUji(d[0], c); if (!j) return '<div class="kartu">' + kosong('Belum ada jadwal terbit', 'Terbitkan jadwal dulu di tab Jadwal Uji.', '', 'calendar-days') + '</div>'; Router.jdw = j.id;
+      var a = d[0].filter(function (j) { return j.status !== 'Draf' && j.status !== 'Dibatalkan'; }), j = jadwalUji(d[0], c); if (!j) return '<div class="kartu">' + kosong('Belum ada jadwal terbit', 'Terbitkan jadwal dulu di tab Jadwal Uji.', '', 'calendar-days') + '</div>'; Router.jdw = j.id; if (d[1] && d[1].jadwal.id !== j.id) d[1] = null;
       var pil = '<div class="alat"><select class="in" data-ubah="jadwal" aria-label="Pilih jadwal" style="max-width:100%;min-width:min(380px,100%)">' + a.map(function (x) { return '<option value="' + x.id + '"' + (x === j ? ' selected' : '') + '>' + tgl(x.tanggal, 1) + ' · ' + h(x.skema) + ' · ' + h(x.tuk) + '</option>'; }).join('') + '</select>' + (d[1] ? o.alat(c, d[1]) : '') + '</div>'; if (!d[1]) { setTimeout(Router.segar.bind(Router), 0); return pil + tabel([{ l: 'Nama', w: 240 }, { l: '', w: 200 }], null); }
       return pil + o.gambar(c, d[1]);
     }, siap: function (c, d) { if (d[1] && o.siap) o.siap(c, d[1]); }, aksi: Object.assign({ jadwal: function (c, b) { c.st.jadwal = b.value; Router.jdw = b.value; c.st.isi = null; Router.segar(); } }, o.aksi)

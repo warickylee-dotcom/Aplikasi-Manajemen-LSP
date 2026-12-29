@@ -6,7 +6,8 @@ CC.A = CC.A || {};
 /* ---------- alat bantu ---------- */
 CC.galat = function (code, message, fields) { var e = new Error(message); e.code = code; e.fields = fields || null; return e; };
 CC.cek = function (syarat, pesan, code) { if (!syarat) throw CC.galat(code || 'VALIDATION', pesan); };
-CC.json = function (s, def) { if (s && typeof s === 'object') return s; try { return s ? JSON.parse(s) : def; } catch (e) { return def; } };
+/* Isi sel yang bentuknya lain dari yang diharapkan dianggap kosong, supaya satu sel yang rusak tidak menghentikan seluruh halaman */
+CC.json = function (s, def) { var r = s; if (!(s && typeof s === 'object')) try { r = s ? JSON.parse(s) : def; } catch (e) { return def; } return def && typeof def === 'object' && (!r || typeof r !== 'object' || (Array.isArray(def) && !Array.isArray(r))) ? def : r; };
 CC.teks = function (v, maks) { return String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, maks || 500); };
 CC.BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 CC.HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];

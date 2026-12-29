@@ -109,7 +109,7 @@ Hal['studio/dokumen'] = {
   siap: function (c) {
     var s = c.st; s.draf = s.draf || {}; s.riw = s.riw || {}; s.isi = s.isi || {}; s.z = s.z || 1;
     var mulai = function () { if (c.basi()) return; if (!DOK_S.concat(SDK.r.jenis.map(function (j) { return ['surat:' + j.id]; })).some(function (x) { return x[0] === s.k; })) s.k = 'apl01'; pilihDok(c); kanvasD(c); panelD(c); };
-    var ambil = function () { return API.panggil('cetak.data', { jenis: 'contoh', studio: 1 }, { diam: true }).then(function (r) { SDK.id = App.me && App.me.id; SDK.r = r; SDK.sd = sidik(r); SDK.G = gbrC(r); SDK.G.c1 = SDK.G[(r.ketua || {}).ttd] || TTD_C; SDK.G.c2 = SDK.G[(r.ketua || {}).stempel] || STP_C; SDK.B = {}; }); };
+    var ambil = muatSD;
     /* Kunjungan berikutnya langsung tampil, lalu diperbarui bila isinya berubah dan belum ada yang sedang diedit */
     var dulu = SDK.r && SDK.id === App.me.id ? SDK.sd : null; if (dulu !== null) ambil().then(function () { if (SDK.sd !== dulu && !c.basi() && !Object.keys(s.draf).length) mulai(); }, function () { }); else SDK.r = null;
     Promise.all([dulu !== null ? 0 : ambil(), document.fonts ? Promise.all(['11pt Carlito', 'bold 11pt Carlito', 'italic 11pt Carlito', '12pt Tinos', 'bold 12pt Tinos', 'italic 8pt Tinos', '11pt Inter'].map(function (f) { return document.fonts.load(f); })) : 0]).then(mulai, function (e) { $('[data-pn]', c.el).innerHTML = kosong('Studio belum bisa dibuka', e.message, '<button class="t u" onclick="Router.segar()">Coba lagi</button>', 'triangle-alert'); });
@@ -136,6 +136,8 @@ Hal['studio/dokumen'] = {
     simpan: function (c, b) { simpanSD(c, b); }
   }
 };
+/* Isi studio diambil begitu kursor atau jari mendekati menunya. Permintaan yang sedang jalan dipakai bersama. */
+function muatSD() { if (SDK.j) return SDK.j; var id = App.me && App.me.id, x = SDK.j = API.panggil('cetak.data', { jenis: 'contoh', studio: 1 }, { diam: true }).then(function (r) { SDK.j = null; if (!App.me || App.me.id !== id) return; SDK.id = id; SDK.r = r; SDK.sd = sidik(r); SDK.G = gbrC(r); SDK.G.c1 = SDK.G[(r.ketua || {}).ttd] || TTD_C; SDK.G.c2 = SDK.G[(r.ketua || {}).stempel] || STP_C; SDK.B = {}; }, function (e) { SDK.j = null; throw e; }); return x; }
 function resmiD(k) { return !!((SDK.r.set.studio || {})[k] || {}).resmi; }
 function simpanSD(c, b, mau) {
   if (!SDK.r) return; var s = c.st, k = s.k, a = bersihD(aturD(c)), x = s.isi[k], js = x && SDK.r.jenis.find(function (j) { return j.id === k.slice(6); }), lp = bentukL(k), rs = lp && (mau === undefined ? resmiD(k) : mau);

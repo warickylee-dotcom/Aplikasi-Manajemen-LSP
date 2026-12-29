@@ -2,7 +2,7 @@
    Berkas ini dipakai bersama oleh server, mode demo, dan pengujian. */
 var CC = (typeof CC === 'undefined' || !CC) ? {} : CC;
 CC.A = CC.A || {};
-CC.VERSI = '1.9.1';
+CC.VERSI = '1.9.2';
 CC.UMUM = ['id', 'dibuat', 'diubah', 'pengubah', 'hapus', 'dummy'];
 CC.TABEL = {
   Pengaturan: 'kunci nilai',

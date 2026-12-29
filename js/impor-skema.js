@@ -30,7 +30,8 @@ function bacaWord(f) {
 /* ---------- mengenali isi ---------- */
 var KOL_S = { kodeskema: 'kode', kodesingkat: 'kode', nomorskema: 'nomor', noskema: 'nomor', nomordokumen: 'nomor', nomorskemasertifikasi: 'nomor', judulskema: 'judul', namaskema: 'judul', skema: 'judul', skemasertifikasi: 'judul', judulskemasertifikasi: 'judul', namaskemasertifikasi: 'judul', jenisskema: 'jenis', jenis: 'jenis', biaya: 'biaya', biayaperasesi: 'biaya', deskripsi: 'deskripsi', kodeunit: 'ukode', kodeunitkompetensi: 'ukode', nounit: 'ukode', nomorunit: 'ukode', judulunit: 'ujudul', judulunitkompetensi: 'ujudul', unitkompetensi: 'ujudul', namaunit: 'ujudul', skkni: 'standar', standarkompetensikerja: 'standar', standar: 'standar', elemen: 'elemen', elemenkompetensi: 'elemen', kriteriaunjukkerja: 'kuk', kuk: 'kuk', kelompok: 'kelompok', persyaratan: 'syarat', namapersyaratan: 'syarat', buktipersyaratan: 'syarat', status: 'status' };
 function kunciS(t) { return String(t === null || t === undefined ? '' : t).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z]/g, ''); }
-function tS(v) { return String(v === null || v === undefined ? '' : v).replace(/[ \t\u00a0]+/g, ' ').trim(); }
+/* Judul kolom tabel yang terulang di halaman berikutnya ikut terbaca di tengah kalimat KUK, jadi dibuang */
+function tS(v) { return String(v === null || v === undefined ? '' : v).replace(/\s*\bELEMEN KOMPETENSI\s+KRITERIA UNJUK KERJA\b\s*/g, ' ').replace(/[ \t\u00a0]+/g, ' ').trim(); }
 function jenisS(t) { t = String(t || ''); return /kkni/i.test(t) ? 'KKNI' : /klaster|cluster/i.test(t) ? 'Klaster' : /okupasi/i.test(t) ? 'Okupasi' : ''; }
 function buangNo(t) { return tS(t).replace(/^(?:elemen(?: kompetensi)?\s*)?(?:\d+(?:\.\d+)*\s*[.):]?|[•\-*])\s+/i, '').replace(/^elemen(?: kompetensi)?\s*:\s*/i, '').trim(); }
 /* Satu sel yang berisi beberapa KUK dipecah menurut nomornya atau barisnya */
